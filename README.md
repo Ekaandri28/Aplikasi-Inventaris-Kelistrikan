@@ -1,17 +1,23 @@
-# android_electrical_inventory
+# Aplikasi Inventaris Kelistrikan
 
-A new Flutter project.
+Aplikasi inventaris peralatan kelistrikan berbasis Flutter dan Firebase.
 
-## Getting Started
+## Teknologi
 
-This project is a starting point for a Flutter application.
+- Flutter
+- Dart
+- GetX / GetCLI
+- Firebase Authentication
+- Cloud Firestore
+- Mobile Scanner
 
-A few resources to get you started if this is your first Flutter project:
+## Menjalankan Aplikasi
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Pastikan Flutter sudah terpasang, kemudian jalankan:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+    flutter pub get
+    flutter run
+
+## Dokumentasi Flutter
+
+- https://docs.flutter.dev/
