@@ -44,7 +44,22 @@ class RuanganView extends GetView<RuanganController> {
 
               return Column(
                 children: roomList.map((room) {
-                  return RuanganCard(room: room);
+                  return GestureDetector(
+                    onTap: () {
+                      Get.toNamed(
+                        Routes.isiRuangan,
+                        arguments: {
+                          'namaRuangan': room.name,
+                          'deskripsi': room.description,
+                          'status': room.status,
+                          'picNama': room.personInCharge,
+                          'jumlahTersedia': room.available,
+                          'jumlahTotal': room.total,
+                        },
+                      );
+                    },
+                    child: RuanganCard(room: room),
+                  );
                 }).toList(),
               );
             }),

@@ -18,8 +18,7 @@ class KeranjangController extends GetxController {
   // Accordion panduan peminjaman.
   final RxBool panduanTerbuka = false.obs;
 
-  RxList<Map<String, dynamic>> get keranjang =>
-      scanController.keranjang;
+  RxList<Map<String, dynamic>> get keranjang => scanController.keranjang;
 
   String keyBarang(Map<String, dynamic> barang) {
     return barang['kodeBarang']?.toString() ??
@@ -64,9 +63,7 @@ class KeranjangController extends GetxController {
     if (keranjang.isEmpty) return;
 
     if (semuaDipilih) {
-      barangTidakDipilih.addAll(
-        keranjang.map(keyBarang),
-      );
+      barangTidakDipilih.addAll(keranjang.map(keyBarang));
     } else {
       barangTidakDipilih.clear();
     }
@@ -102,21 +99,13 @@ class KeranjangController extends GetxController {
 
     final jumlahDihapus = jumlahDipilih;
 
-    final keysDihapus = barangTerpilih
-        .map(keyBarang)
-        .toSet();
+    final keysDihapus = barangTerpilih.map(keyBarang).toSet();
 
-    keranjang.removeWhere(
-      (barang) => keysDihapus.contains(keyBarang(barang)),
-    );
+    keranjang.removeWhere((barang) => keysDihapus.contains(keyBarang(barang)));
 
-    barangTidakDipilih.removeWhere(
-      (key) => keysDihapus.contains(key),
-    );
+    barangTidakDipilih.removeWhere((key) => keysDihapus.contains(key));
 
-    accordionTerbuka.removeWhere(
-      (key) => keysDihapus.contains(key),
-    );
+    accordionTerbuka.removeWhere((key) => keysDihapus.contains(key));
 
     Get.snackbar(
       'Berhasil',
@@ -138,78 +127,10 @@ class KeranjangController extends GetxController {
       return;
     }
 
-    final daftarBarang = barangTerpilih
-        .map(
-          (barang) =>
-              '• ${barang['namaBarang'] ?? 'Tanpa Nama'}',
-        )
-        .join('\n');
+    final daftarBarangUntukDiajukan = barangTerpilih
+        .map((barang) => Map<String, dynamic>.from(barang))
+        .toList();
 
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
-        title: const Text(
-          'Konfirmasi Peminjaman',
-          style: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1E293B),
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${barangTerpilih.length} barang dipilih:',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                daftarBarang,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.7,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Daftar barang sudah siap untuk proses pengajuan. '
-                'Penyimpanan pengajuan ke Firebase akan dihubungkan '
-                'pada tahap implementasi fitur peminjaman.',
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.5,
-                  color: Color(0xFF64748B),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: const Text('Kembali'),
-          ),
-          ElevatedButton(
-            onPressed: Get.back,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF046E63),
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Mengerti'),
-          ),
-        ],
-      ),
-    );
+    Get.toNamed('/formulir-peminjaman', arguments: daftarBarangUntukDiajukan);
   }
 }

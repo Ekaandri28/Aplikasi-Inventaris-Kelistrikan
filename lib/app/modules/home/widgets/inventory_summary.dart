@@ -10,402 +10,340 @@ class InventorySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFE8F5F1),
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFECFDF5)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x08000000),
+            color: Color(0x0D000000),
             blurRadius: 12,
             offset: Offset(0, 4),
           ),
         ],
       ),
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // =========================
-          // HEADER
-          // =========================
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9FAF6),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.add_circle_outline_rounded,
-                  color: HomeStyle.primary,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 9),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Analisis & Status Peminjaman',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: HomeStyle.textPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      'Sebaran metrik operasional alat',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: HomeStyle.textSecondary,
-                        fontSize: 9,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 5),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE5F8F3),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.circle,
-                      color: Color(0xFF0D9488),
-                      size: 7,
-                    ),
-                    SizedBox(width: 5),
-                    Text(
-                      'Live Monitoring',
-                      style: TextStyle(
-                        color: Color(0xFF0D9488),
-                        fontSize: 8,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 14),
-
-          const Divider(
-            color: Color(0xFFF0F2F2),
-            height: 1,
-          ),
-
+          _buildHeader(),
           const SizedBox(height: 12),
-
-          // =========================
-          // RADAR CHART RESPONSIVE
-          // =========================
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-
-              final chartSize = math.min(
-                220.0,
-                width * 0.62,
-              );
-
-              final labelWidth = math.min(
-                88.0,
-                width * 0.27,
-              );
-
-              const chartTop = 32.0;
-              const bottomLabelHeight = 46.0;
-
-              final sectionHeight =
-                  chartTop + chartSize + bottomLabelHeight + 8;
-
-              return SizedBox(
-                height: sectionHeight,
-                width: width,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Grafik radar di tengah
-                    Positioned(
-                      top: chartTop,
-                      left: (width - chartSize) / 2,
-                      child: SizedBox(
-                        width: chartSize,
-                        height: chartSize,
-                        child: const CustomPaint(
-                          painter: RadarChartPainter(),
-                        ),
-                      ),
-                    ),
-
-                    // Total peminjam
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: _RadarLabel(
-                          title: 'Total Peminjam',
-                          value: '24 Orang',
-                          color: const Color(0xFFCBD5E1),
-                          width: 130,
-                          alignment: CrossAxisAlignment.center,
-                        ),
-                      ),
-                    ),
-
-                    // Dipinjam
-                    Positioned(
-                      left: 0,
-                      top: chartTop + chartSize * 0.25,
-                      child: _RadarLabel(
-                        title: 'Dipinjam',
-                        value: '6 Unit',
-                        color: HomeStyle.orange,
-                        valueColor: const Color(0xFFEA580C),
-                        width: labelWidth,
-                      ),
-                    ),
-
-                    // Tepat waktu
-                    Positioned(
-                      right: 0,
-                      top: chartTop + chartSize * 0.25,
-                      child: _RadarLabel(
-                        title: 'Tepat Waktu',
-                        value: '95%',
-                        color: const Color(0xFF99F6E4),
-                        valueColor: HomeStyle.primary,
-                        width: labelWidth,
-                      ),
-                    ),
-
-                    // Kondisi baik
-                    Positioned(
-                      left: 0,
-                      top: chartTop + chartSize * 0.68,
-                      child: _RadarLabel(
-                        title: 'Kondisi Baik',
-                        value: '96%',
-                        color: const Color(0xFF99F6E4),
-                        valueColor: HomeStyle.primary,
-                        width: labelWidth,
-                      ),
-                    ),
-
-                    // Dikembalikan
-                    Positioned(
-                      right: 0,
-                      top: chartTop + chartSize * 0.68,
-                      child: _RadarLabel(
-                        title: 'Dikembalikan',
-                        value: '18 Unit',
-                        color: const Color(0xFFCBD5E1),
-                        width: labelWidth,
-                      ),
-                    ),
-
-                    // Jatuh tempo
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: _RadarLabel(
-                          title: 'Jatuh Tempo',
-                          value: '1 Kasus',
-                          color: const Color(0xFFFCA5A5),
-                          valueColor: HomeStyle.red,
-                          width: 114,
-                          alignment: CrossAxisAlignment.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-
-          const SizedBox(height: 14),
-
-          // =========================
-          // MINI SUMMARY
-          // =========================
-          Row(
-            children: const [
-              Expanded(
-                child: _MiniSummary(
-                  title: 'Peminjam',
-                  value: '24',
-                  unit: 'Orang',
-                  background: Color(0xFFEFFAF7),
-                  valueColor: HomeStyle.primary,
-                ),
-              ),
-              SizedBox(width: 7),
-              Expanded(
-                child: _MiniSummary(
-                  title: 'Dipinjam',
-                  value: '6',
-                  unit: 'Unit',
-                  background: Color(0xFFFFF5EB),
-                  valueColor: Color(0xFFEA580C),
-                ),
-              ),
-              SizedBox(width: 7),
-              Expanded(
-                child: _MiniSummary(
-                  title: 'Kembali',
-                  value: '18',
-                  unit: 'Unit',
-                  background: Color(0xFFECFDF5),
-                  valueColor: Color(0xFF059669),
-                ),
-              ),
-              SizedBox(width: 7),
-              Expanded(
-                child: _MiniSummary(
-                  title: 'Tempo',
-                  value: '1',
-                  unit: 'Kasus',
-                  background: Color(0xFFFFF1F2),
-                  valueColor: HomeStyle.red,
-                ),
-              ),
-            ],
-          ),
+          const Divider(color: Color(0xFFF3F4F6), height: 1),
+          const SizedBox(height: 12),
+          _buildRadarSection(),
+          const SizedBox(height: 16),
+          _buildSummaryCards(),
         ],
       ),
     );
   }
-}
 
-// =====================================================
-// RADAR LABEL
-// =====================================================
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0FDFA),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(
+            Icons.analytics_outlined,
+            size: 16,
+            color: HomeStyle.primary,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Analisis & Status Peminjaman',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1F2937),
+                ),
+              ),
+              const SizedBox(height: 2),
+              const Text(
+                'Sebaran metrik operasional alat',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF9CA3AF),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE6F8F2),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 3,
+                backgroundColor: Color(0xFF199885),
+              ),
+              SizedBox(width: 5),
+              Text(
+                'Live Monitoring',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF199885),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRadarSection() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final chartSize = math.min(190.0, width * 0.52);
+        final labelWidth = math.min(76.0, width * 0.24);
+
+        const topLabelHeight = 46.0;
+        const bottomLabelHeight = 46.0;
+        const verticalGap = 8.0;
+
+        final sectionHeight =
+            topLabelHeight + chartSize + bottomLabelHeight + verticalGap * 2;
+        final sideLabelTop =
+            topLabelHeight + verticalGap + (chartSize - 46) / 2;
+
+        return SizedBox(
+          width: width,
+          height: sectionHeight,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                top: topLabelHeight + verticalGap,
+                child: SizedBox(
+                  width: chartSize,
+                  height: chartSize,
+                  child: CustomPaint(
+                    painter: const RadarChartPainter(),
+                  ),
+                ),
+              ),
+
+              // Metrik bagian atas
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _RadarLabel(
+                    title: 'Total Peminjam',
+                    value: '24 Orang',
+                    width: labelWidth,
+                    valueColor: const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+
+              // Metrik kiri
+              Positioned(
+                left: 0,
+                top: sideLabelTop,
+                child: _RadarLabel(
+                  title: 'Kondisi Baik',
+                  value: '96%',
+                  width: labelWidth,
+                  valueColor: const Color(0xFF0D9488),
+                ),
+              ),
+
+              // Metrik kanan
+              Positioned(
+                right: 0,
+                top: sideLabelTop,
+                child: _RadarLabel(
+                  title: 'Dipinjam',
+                  value: '6 Unit',
+                  width: labelWidth,
+                  valueColor: const Color(0xFFC2410C),
+                ),
+              ),
+
+              // Metrik bawah
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: _RadarLabel(
+                    title: 'Terlambat',
+                    value: '1 Kasus',
+                    width: labelWidth,
+                    valueColor: const Color(0xFFDC2626),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSummaryCards() {
+    return Row(
+      children: [
+        Expanded(
+          child: _MiniSummary(
+            title: 'Peminjam',
+            value: '24',
+            unit: 'Orang',
+            backgroundColor: const Color(0xFFF0FAF7),
+            borderColor: const Color(0xFFF0FDFA),
+            valueColor: const Color(0xFF1CA393),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _MiniSummary(
+            title: 'Dipinjam',
+            value: '6',
+            unit: 'Unit',
+            backgroundColor: const Color(0xFFFFF7ED),
+            borderColor: const Color(0xFFFFEDD5),
+            valueColor: const Color(0xFFF97316),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _MiniSummary(
+            title: 'Kondisi Baik',
+            value: '96',
+            unit: '%',
+            backgroundColor: const Color(0xFFF0FDF4),
+            borderColor: const Color(0xFFD1FAE5),
+            valueColor: const Color(0xFF10B981),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _MiniSummary(
+            title: 'Terlambat',
+            value: '1',
+            unit: 'Kasus',
+            backgroundColor: const Color(0xFFFEF2F2),
+            borderColor: const Color(0xFFFEE2E2),
+            valueColor: const Color(0xFFEF4444),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _RadarLabel extends StatelessWidget {
   final String title;
   final String value;
-  final Color color;
-  final Color? valueColor;
   final double width;
-  final CrossAxisAlignment alignment;
+  final Color valueColor;
 
   const _RadarLabel({
     required this.title,
     required this.value,
-    required this.color,
-    this.valueColor,
     required this.width,
-    this.alignment = CrossAxisAlignment.start,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 7,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(
-          color: color,
-          width: 1,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: alignment,
-        children: [
-          Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF475569),
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor ?? HomeStyle.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// =====================================================
-// MINI SUMMARY
-// =====================================================
-
-class _MiniSummary extends StatelessWidget {
-  final String title;
-  final String value;
-  final String unit;
-  final Color background;
-  final Color valueColor;
-
-  const _MiniSummary({
-    required this.title,
-    required this.value,
-    required this.unit,
-    required this.background,
     required this.valueColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 57,
-      ),
-      padding: const EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 2,
-      ),
+      width: width,
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
       decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(13),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFF1F5F9)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x08000000),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            softWrap: true,
+            textWidthBasis: TextWidthBasis.parent,
+            style: const TextStyle(
+              fontSize: 8,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF334155),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniSummary extends StatelessWidget {
+  final String title;
+  final String value;
+  final String unit;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color valueColor;
+
+  const _MiniSummary({
+    required this.title,
+    required this.value,
+    required this.unit,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 57),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -414,38 +352,45 @@ class _MiniSummary extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: const TextStyle(
-              color: HomeStyle.textSecondary,
               fontSize: 9,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF6B7280),
             ),
           ),
-          const SizedBox(height: 5),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: value,
-                    style: TextStyle(
-                      color: valueColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: valueColor,
                   ),
-                  const WidgetSpan(
-                    child: SizedBox(width: 3),
-                  ),
-                  TextSpan(
-                    text: unit,
-                    style: TextStyle(
-                      color: valueColor,
-                      fontSize: 8,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(width: 2),
+              Flexible(
+                child: Text(
+                  unit,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 8,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6B7280),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -453,176 +398,117 @@ class _MiniSummary extends StatelessWidget {
   }
 }
 
-// =====================================================
-// RADAR CHART PAINTER
-// =====================================================
-
 class RadarChartPainter extends CustomPainter {
   const RadarChartPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(
-      size.width / 2,
-      size.height / 2,
-    );
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) * 0.46;
 
-    final radius = math.min(
-          size.width,
-          size.height,
-        ) *
-        0.43;
-
-    const sides = 6;
-
-    Offset point(int index, double scale) {
-      final angle = -math.pi / 2 + (2 * math.pi * index / sides);
-
-      return Offset(
-        center.dx + radius * scale * math.cos(angle),
-        center.dy + radius * scale * math.sin(angle),
-      );
-    }
-
-    // GRID RADAR
     final gridPaint = Paint()
-      ..color = const Color(0xFFCBD5E1)
+      ..color = const Color(0xFFE5E7EB)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1;
 
-    for (int level = 1; level <= 4; level++) {
-      final scale = level / 4;
-      final path = Path();
+    final axisPaint = Paint()
+      ..color = const Color(0xFFD1D5DB)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
 
-      for (int i = 0; i < sides; i++) {
-        final p = point(i, scale);
+    final fillPaint = Paint()
+      ..color = const Color(0x330D9488)
+      ..style = PaintingStyle.fill;
 
-        if (i == 0) {
-          path.moveTo(p.dx, p.dy);
-        } else {
-          path.lineTo(p.dx, p.dy);
-        }
+    final outlinePaint = Paint()
+      ..color = const Color(0xFF0D9488)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeJoin = StrokeJoin.round;
+
+    final angles = List.generate(4, (index) => -math.pi / 2 + index * math.pi / 2);
+
+    // Radar grid: 4 sisi
+    for (final level in [0.25, 0.50, 0.75, 1.0]) {
+      final points = angles.map((angle) {
+        return Offset(
+          center.dx + math.cos(angle) * radius * level,
+          center.dy + math.sin(angle) * radius * level,
+        );
+      }).toList();
+
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+
+      for (var i = 1; i < points.length; i++) {
+        path.lineTo(points[i].dx, points[i].dy);
       }
 
       path.close();
       canvas.drawPath(path, gridPaint);
     }
 
-    // GARIS SUMBU PUTUS-PUTUS
-    final axisPaint = Paint()
-      ..color = const Color(0xFF94A3B8)
-      ..strokeWidth = 1
-      ..style = PaintingStyle.stroke;
-
-    for (int i = 0; i < sides; i++) {
-      _drawDashedLine(
-        canvas,
-        center,
-        point(i, 1),
-        axisPaint,
+    // Radar axis
+    for (final angle in angles) {
+      final end = Offset(
+        center.dx + math.cos(angle) * radius,
+        center.dy + math.sin(angle) * radius,
       );
+
+      canvas.drawLine(center, end, axisPaint);
     }
 
-    // DATA RADAR
-    const values = [
-      0.82,
-      0.90,
-      0.82,
-      0.70,
-      0.90,
-      0.82,
+    // Data radar
+    const values = [0.82, 0.88, 0.72, 0.94];
+
+    final dataPoints = List.generate(4, (index) {
+      final valueRadius = radius * values[index];
+      return Offset(
+        center.dx + math.cos(angles[index]) * valueRadius,
+        center.dy + math.sin(angles[index]) * valueRadius,
+      );
+    });
+
+    final dataPath = Path()..moveTo(dataPoints.first.dx, dataPoints.first.dy);
+
+    for (var i = 1; i < dataPoints.length; i++) {
+      dataPath.lineTo(dataPoints[i].dx, dataPoints[i].dy);
+    }
+
+    dataPath.close();
+
+    canvas.drawPath(dataPath, fillPaint);
+    canvas.drawPath(dataPath, outlinePaint);
+
+    // Data nodes
+    const nodeColors = [
+      Color(0xFF0D9488),
+      Color(0xFFF97316),
+      Color(0xFFDC2626),
+      Color(0xFF10B981),
     ];
 
-    final radarPath = Path();
-
-    for (int i = 0; i < sides; i++) {
-      final p = point(i, values[i]);
-
-      if (i == 0) {
-        radarPath.moveTo(p.dx, p.dy);
-      } else {
-        radarPath.lineTo(p.dx, p.dy);
-      }
-    }
-
-    radarPath.close();
-
-    // AREA TRANSPARAN
-    final fillPaint = Paint()
-      ..color = const Color(0x5534BDB2)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawPath(radarPath, fillPaint);
-
-    // GARIS RADAR
-    final borderPaint = Paint()
-      ..color = const Color(0xFF0D9488)
-      ..strokeWidth = 2.8
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawPath(radarPath, borderPaint);
-
-    // TITIK INDIKATOR
-    for (int i = 0; i < sides; i++) {
-      final p = point(i, values[i]);
-
-      final pointColor = i == 3
-          ? const Color(0xFFEF4444)
-          : i == 5
-              ? const Color(0xFFF97316)
-              : const Color(0xFF0D9488);
-
+    for (var i = 0; i < dataPoints.length; i++) {
       canvas.drawCircle(
-        p,
-        5.5,
+        dataPoints[i],
+        4,
         Paint()..color = Colors.white,
       );
 
       canvas.drawCircle(
-        p,
-        5.5,
-        Paint()
-          ..color = pointColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
+        dataPoints[i],
+        2.8,
+        Paint()..color = nodeColors[i],
       );
     }
-  }
 
-  void _drawDashedLine(
-    Canvas canvas,
-    Offset start,
-    Offset end,
-    Paint paint,
-  ) {
-    const dashLength = 4.0;
-    const gapLength = 4.0;
-
-    final difference = end - start;
-    final distance = difference.distance;
-    final direction = difference / distance;
-
-    double current = 0;
-
-    while (current < distance) {
-      final next = math.min(
-        current + dashLength,
-        distance,
-      );
-
-      canvas.drawLine(
-        start + direction * current,
-        start + direction * next,
-        paint,
-      );
-
-      current += dashLength + gapLength;
-    }
+    // Center point
+    canvas.drawCircle(
+      center,
+      3,
+      Paint()..color = const Color(0xFF0D9488),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant RadarChartPainter oldDelegate) {
-    return false;
-  }
+  bool shouldRepaint(covariant RadarChartPainter oldDelegate) => false;
 }

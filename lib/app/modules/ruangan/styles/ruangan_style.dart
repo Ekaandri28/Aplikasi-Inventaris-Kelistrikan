@@ -34,6 +34,11 @@ class RuanganStyle {
   static const Color yellowBorder = Color(0xFFFDE68A);
   static const Color yellowText = Color(0xFFB45309);
 
+  // Indikator ketersediaan oranye
+  static const Color orangeBackground = Color(0xFFFFF7ED);
+  static const Color orangeBorder = Color(0xFFFED7AA);
+  static const Color orangeText = Color(0xFFEA580C);
+
   // Status merah
   static const Color redBackground = Color(0xFFFFF1F2);
   static const Color redBorder = Color(0xFFFECDD3);
@@ -69,12 +74,7 @@ class RuanganStyle {
   // SEARCH & FILTER
   // =========================
 
-  static const EdgeInsets searchPadding = EdgeInsets.fromLTRB(
-    16,
-    12,
-    16,
-    0,
-  );
+  static const EdgeInsets searchPadding = EdgeInsets.fromLTRB(16, 12, 16, 0);
 
   static const double searchHeight = 44;
   static const double searchRadius = 16;
@@ -102,41 +102,21 @@ class RuanganStyle {
 
   static const BoxDecoration searchDecoration = BoxDecoration(
     color: white,
-    borderRadius: BorderRadius.all(
-      Radius.circular(searchRadius),
-    ),
-    border: Border.fromBorderSide(
-      BorderSide(
-        width: 1,
-        color: border,
-      ),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(searchRadius)),
+    border: Border.fromBorderSide(BorderSide(width: 1, color: border)),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 
   static const BoxDecoration searchBorderDecoration = BoxDecoration(
-    border: Border.fromBorderSide(
-      BorderSide(
-        width: 1,
-        color: border,
-      ),
-    ),
-    borderRadius: BorderRadius.all(
-      Radius.circular(searchRadius),
-    ),
+    border: Border.fromBorderSide(BorderSide(width: 1, color: border)),
+    borderRadius: BorderRadius.all(Radius.circular(searchRadius)),
   );
 
   static const BoxDecoration filterDecoration = BoxDecoration(
     color: tealLight,
-    borderRadius: BorderRadius.all(
-      Radius.circular(8),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(8)),
   );
 
   // =========================
@@ -167,21 +147,12 @@ class RuanganStyle {
 
   static const BoxDecoration cardDecoration = BoxDecoration(
     color: white,
-    borderRadius: BorderRadius.all(
-      Radius.circular(cardRadius),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(cardRadius)),
     border: Border.fromBorderSide(
-      BorderSide(
-        width: 1,
-        color: Color(0x0C134E4A),
-      ),
+      BorderSide(width: 1, color: Color(0x0C134E4A)),
     ),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 
@@ -233,17 +204,10 @@ class RuanganStyle {
 
   static const BoxDecoration progressDecoration = BoxDecoration(
     color: progressBackground,
-    borderRadius: BorderRadius.all(
-      Radius.circular(9999),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(9999)),
   );
 
   static const BoxDecoration dividerDecoration = BoxDecoration(
-    border: Border(
-      top: BorderSide(
-        width: 1,
-        color: Color(0xFFF1F5F9),
-      ),
-    ),
+    border: Border(top: BorderSide(width: 1, color: Color(0xFFF1F5F9))),
   );
 }

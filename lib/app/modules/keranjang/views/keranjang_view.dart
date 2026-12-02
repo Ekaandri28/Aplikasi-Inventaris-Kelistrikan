@@ -61,12 +61,18 @@ class KeranjangView extends GetView<KeranjangController> {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.shopping_cart_rounded,
-            color: Colors.white,
-            size: 27,
+          IconButton(
+            onPressed: Get.back,
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white,
+              size: 25,
+            ),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            tooltip: 'Kembali ke hasil scan',
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           const Expanded(
             child: Text(
               'Keranjang Peminjaman',
@@ -94,100 +100,109 @@ class KeranjangView extends GetView<KeranjangController> {
   // PANDUAN PEMINJAMAN
 
   Widget _buildPanduan() {
-    return Obx(
-      () => Container(
+    return Obx(() {
+      final terbuka = controller.panduanTerbuka.value;
+
+      return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: KeranjangStyle.sectionDecoration,
-        child: Column(
+        decoration: BoxDecoration(
+          color: const Color(0xFFF0F3FB),
+          border: Border.all(color: const Color(0xFFE2E8F4), width: 1),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFDCE8F8),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.info_outline_rounded,
-                    color: KeranjangStyle.primary,
-                    size: 19,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                const Expanded(
-                  child: Text(
-                    'Panduan Peminjaman Lab',
-                    style: KeranjangStyle.sectionTitle,
-                  ),
-                ),
-              ],
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(
+                Icons.info_outline_rounded,
+                size: 20,
+                color: Color(0xFF0B7A70),
+              ),
             ),
-            const SizedBox(height: 10),
-            InkWell(
-              onTap: controller.togglePanduan,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Selengkapnya',
-                      style: TextStyle(
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Panduan Peminjaman Lab',
+                    style: TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    alignment: Alignment.topCenter,
+                    child: Text(
+                      terbuka
+                          ? 'Pilih alat yang ingin Anda ajukan sekarang. '
+                                'Pastikan barang sesuai dengan kebutuhan penggunaan.\n\n'
+                                'Periksa kembali jumlah dan kondisi alat sebelum '
+                                'melanjutkan pengajuan peminjaman. Barang yang '
+                                'tidak dipilih tidak akan dimasukkan ke dalam '
+                                'pengajuan peminjaman.'
+                          : 'Pilih alat yang ingin Anda ajukan sekarang...',
+                      style: const TextStyle(
                         fontFamily: 'Plus Jakarta Sans',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: KeranjangStyle.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        height: 1.63,
+                        color: Color(0xFF64748B),
                       ),
                     ),
-                    const SizedBox(width: 5),
-                    Icon(
-                      controller.panduanTerbuka.value
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.arrow_forward_rounded,
-                      size: 15,
-                      color: KeranjangStyle.primary,
+                  ),
+                  const SizedBox(height: 5),
+                  InkWell(
+                    onTap: controller.togglePanduan,
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 3,
+                        horizontal: 2,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            terbuka ? 'Lebih sedikit' : 'Selengkapnya',
+                            style: const TextStyle(
+                              fontFamily: 'Plus Jakarta Sans',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.63,
+                              color: Color(0xFF0B7A70),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          AnimatedRotation(
+                            turns: terbuka ? 0.5 : 0,
+                            duration: const Duration(milliseconds: 200),
+                            child: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 16,
+                              color: Color(0xFF0B7A70),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ),
-            AnimatedCrossFade(
-              firstChild: const SizedBox(width: double.infinity),
-              secondChild: const Padding(
-                padding: EdgeInsets.only(top: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Pilih alat yang ingin Anda ajukan sekarang. '
-                      'Pastikan barang sesuai kebutuhan penggunaan.',
-                      style: KeranjangStyle.sectionDescription,
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Alat yang tidak dicentang tetap tersimpan aman '
-                      'di keranjang Anda dan dapat diajukan kembali '
-                      'sewaktu-waktu sesuai ketersediaan laboratorium.',
-                      style: KeranjangStyle.sectionDescription,
-                    ),
-                  ],
-                ),
-              ),
-              crossFadeState: controller.panduanTerbuka.value
-                  ? CrossFadeState.showSecond
-                  : CrossFadeState.showFirst,
-              duration: const Duration(milliseconds: 250),
             ),
           ],
         ),
-      ),
-    );
+      );
+    });
   }
 
   // SELECT ALL
@@ -319,6 +334,10 @@ class KeranjangView extends GetView<KeranjangController> {
 
       final nama = _text(barang['namaBarang'], 'Tanpa Nama');
 
+      final equipmentCode = _text(
+        barang['equipmentCode'] ?? barang['kodeBarang'] ?? barang['documentId'],
+      );
+
       final status = _text(barang['status'], 'READY').toUpperCase();
 
       final foto = _text(
@@ -347,6 +366,18 @@ class KeranjangView extends GetView<KeranjangController> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        equipmentCode,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: KeranjangStyle.primaryDark,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
                       Text(
                         nama,
                         maxLines: 2,
@@ -549,10 +580,6 @@ class KeranjangView extends GetView<KeranjangController> {
     final spesifikasi = barang['spesifikasi'];
 
     final rows = <Widget>[
-      _buildSpecificationRow(
-        'Kode Barang',
-        _text(barang['kodeBarang'] ?? barang['documentId']),
-      ),
       _buildSpecificationRow(
         'Merek',
         _text(barang['merek'] ?? barang['brand'] ?? barang['merk']),

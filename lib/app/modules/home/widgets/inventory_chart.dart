@@ -7,12 +7,12 @@ class InventoryChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const tersedia = 10;
-    const rusak = 2;
-    const total = tersedia + rusak;
+    const ready = 10;
+    const maintenance = 2;
+    const total = ready + maintenance;
 
-    final persentaseTersedia = tersedia / total * 100;
-    final persentaseRusak = rusak / total * 100;
+    final persentaseReady = ready / total * 100;
+    final persentaseMaintenance = maintenance / total * 100;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +49,7 @@ class InventoryChart extends StatelessWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Ketersediaan Peralatan Listrik',
+                      'Kereadyan Peralatan Listrik',
                       style: TextStyle(
                         color: Color(0xFF1F2937),
                         fontSize: 12,
@@ -80,7 +80,7 @@ class InventoryChart extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${persentaseTersedia.toStringAsFixed(1)}% Aktif',
+                          '${persentaseReady.toStringAsFixed(1)}% Ready',
                           style: const TextStyle(
                             color: Color(0xFF199885),
                             fontSize: 10,
@@ -105,15 +105,15 @@ class InventoryChart extends StatelessWidget {
                         CustomPaint(
                           size: const Size(96, 96),
                           painter: _DonutChartPainter(
-                            tersedia: tersedia,
-                            rusak: rusak,
+                            ready: ready,
+                            maintenance: maintenance,
                           ),
                         ),
                         Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '${persentaseTersedia.toStringAsFixed(0)}%',
+                              '${persentaseReady.toStringAsFixed(0)}%',
                               style: const TextStyle(
                                 color: Color(0xFF1F2937),
                                 fontSize: 12,
@@ -122,7 +122,7 @@ class InventoryChart extends StatelessWidget {
                               ),
                             ),
                             const Text(
-                              'SIAP',
+                              'READY',
                               style: TextStyle(
                                 color: Color(0xFF0D9488),
                                 fontSize: 8,
@@ -143,17 +143,17 @@ class InventoryChart extends StatelessWidget {
                         _buildLegend(
                           color: const Color(0xFF10B981),
                           backgroundColor: const Color(0xB2F9FAFB),
-                          title: 'Tersedia',
-                          jumlah: tersedia,
-                          persentase: persentaseTersedia,
+                          title: 'Ready',
+                          jumlah: ready,
+                          persentase: persentaseReady,
                         ),
                         const SizedBox(height: 8),
                         _buildLegend(
                           color: const Color(0xFFF43F5E),
                           backgroundColor: const Color(0x7FFEF2F2),
-                          title: 'Rusak',
-                          jumlah: rusak,
-                          persentase: persentaseRusak,
+                          title: 'Maintenance',
+                          jumlah: maintenance,
+                          persentase: persentaseMaintenance,
                         ),
                       ],
                     ),
@@ -205,7 +205,7 @@ class InventoryChart extends StatelessWidget {
           Text(
             '${persentase.toStringAsFixed(1)}%',
             style: TextStyle(
-              color: title == 'Rusak'
+              color: title == 'Maintenance'
                   ? const Color(0xFFF43F5E)
                   : const Color(0xFF1F2937),
               fontSize: 12,
@@ -220,49 +220,49 @@ class InventoryChart extends StatelessWidget {
 }
 
 class _DonutChartPainter extends CustomPainter {
-  final int tersedia;
-  final int rusak;
+  final int ready;
+  final int maintenance;
 
-  const _DonutChartPainter({required this.tersedia, required this.rusak});
+  const _DonutChartPainter({required this.ready, required this.maintenance});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final total = tersedia + rusak;
+    final total = ready + maintenance;
 
     if (total == 0) return;
 
     final rect = Rect.fromLTWH(5, 5, size.width - 10, size.height - 10);
 
-    final tersediaAngle = tersedia / total * 2 * math.pi;
-    final rusakAngle = rusak / total * 2 * math.pi;
+    final readyAngle = ready / total * 2 * math.pi;
+    final maintenanceAngle = maintenance / total * 2 * math.pi;
 
     const startAngle = -math.pi / 2;
 
-    final tersediaPaint = Paint()
+    final readyPaint = Paint()
       ..color = const Color(0xFF10B981)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
 
-    final rusakPaint = Paint()
+    final maintenancePaint = Paint()
       ..color = const Color(0xFFF43F5E)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, startAngle, tersediaAngle, false, tersediaPaint);
+    canvas.drawArc(rect, startAngle, readyAngle, false, readyPaint);
 
     canvas.drawArc(
       rect,
-      startAngle + tersediaAngle,
-      rusakAngle,
+      startAngle + readyAngle,
+      maintenanceAngle,
       false,
-      rusakPaint,
+      maintenancePaint,
     );
   }
 
   @override
   bool shouldRepaint(covariant _DonutChartPainter oldDelegate) {
-    return oldDelegate.tersedia != tersedia || oldDelegate.rusak != rusak;
+    return oldDelegate.ready != ready || oldDelegate.maintenance != maintenance;
   }
 }

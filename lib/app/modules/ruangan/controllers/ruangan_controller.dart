@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-enum RuanganStatusType {
-  ready,
-  maintenance,
-  repair,
-}
+enum RuanganStatusType { ready, maintenance, repair }
 
 class RuanganData {
   final String name;
@@ -49,19 +45,15 @@ class RuanganController extends GetxController {
   final TextEditingController searchController = TextEditingController();
 
   final RxString searchQuery = ''.obs;
-  final RxString selectedFilter = 'Semua'.obs;
 
-  // =========================
-  // FILTER RUANGAN
-  // =========================
+  // Filter ketersediaan alat.
+  final RxString selectedAvailability = 'Semua'.obs;
 
-  final List<String> filters = [
-    'Semua',
-    'Siap Pakai',
-    'Lengkap',
-    'Perawatan Rutin',
-    'Perlu Perbaikan',
-  ];
+  // Filter kondisi perawatan.
+  final RxString selectedMaintenance = 'Semua Kondisi'.obs;
+
+  // Pengurutan daftar ruangan.
+  final RxString selectedSort = 'Default'.obs;
 
   // =========================
   // DATA RUANGAN
@@ -141,45 +133,94 @@ class RuanganController extends GetxController {
   ];
 
   // =========================
+  // STATUS FILTER
+  // =========================
+
+  bool get hasActiveFilters =>
+      selectedAvailability.value != 'Semua' ||
+      selectedMaintenance.value != 'Semua Kondisi' ||
+      selectedSort.value != 'Default';
+
+  void applyFilters({
+    required String availability,
+    required String maintenance,
+    required String sort,
+  }) {
+    selectedAvailability.value = availability;
+    selectedMaintenance.value = maintenance;
+    selectedSort.value = sort;
+  }
+
+  void resetFilters() {
+    selectedAvailability.value = 'Semua';
+    selectedMaintenance.value = 'Semua Kondisi';
+    selectedSort.value = 'Default';
+  }
+
+  // =========================
   // SEARCH & FILTER RESULT
   // =========================
 
   List<RuanganData> get filteredRooms {
     final query = searchQuery.value.toLowerCase().trim();
-    final filter = selectedFilter.value;
 
-    return rooms.where((room) {
-      final matchesSearch = query.isEmpty ||
+    final result = rooms.where((room) {
+      final matchesSearch =
+          query.isEmpty ||
           room.name.toLowerCase().contains(query) ||
           room.description.toLowerCase().contains(query) ||
           room.personInCharge.toLowerCase().contains(query) ||
           room.status.toLowerCase().contains(query);
 
-      bool matchesFilter;
+      final percentage = room.percentage;
 
-      switch (filter) {
-        case 'Siap Pakai':
-          matchesFilter = room.status == 'Siap Pakai';
-          break;
+      final matchesAvailability = switch (selectedAvailability.value) {
+        'Lengkap' => percentage == 100,
+        'Hampir Lengkap' => percentage >= 70 && percentage < 100,
+        'Ketersediaan Rendah' => percentage < 70,
+        _ => true,
+      };
 
-        case 'Lengkap':
-          matchesFilter = room.status == 'Lengkap';
-          break;
+      final matchesMaintenance = switch (selectedMaintenance.value) {
+        'Perawatan Rutin' => room.statusType == RuanganStatusType.maintenance,
+        'Perlu Perbaikan' => room.statusType == RuanganStatusType.repair,
+        _ => true,
+      };
 
-        case 'Perawatan Rutin':
-          matchesFilter = room.statusType == RuanganStatusType.maintenance;
-          break;
-
-        case 'Perlu Perbaikan':
-          matchesFilter = room.statusType == RuanganStatusType.repair;
-          break;
-
-        default:
-          matchesFilter = true;
-      }
-
-      return matchesSearch && matchesFilter;
+      return matchesSearch && matchesAvailability && matchesMaintenance;
     }).toList();
+
+    switch (selectedSort.value) {
+      case 'Nama A–Z':
+        result.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+        break;
+
+      case 'Nama Z–A':
+        result.sort(
+          (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()),
+        );
+        break;
+
+      case 'Ketersediaan Tertinggi':
+        result.sort((a, b) => b.percentage.compareTo(a.percentage));
+        break;
+
+      case 'Ketersediaan Terendah':
+        result.sort((a, b) => a.percentage.compareTo(b.percentage));
+        break;
+
+      case 'Jumlah Alat Terbanyak':
+        result.sort((a, b) => b.total.compareTo(a.total));
+        break;
+
+      case 'Jumlah Alat Tersedikit':
+        result.sort((a, b) => a.total.compareTo(b.total));
+        break;
+    }
+
+    return result;
   }
 
   // =========================
@@ -189,18 +230,6 @@ class RuanganController extends GetxController {
   void searchRooms(String value) {
     searchQuery.value = value;
   }
-
-  // =========================
-  // CHANGE FILTER
-  // =========================
-
-  void changeFilter(String value) {
-    selectedFilter.value = value;
-  }
-
-  // =========================
-  // CLEAR SEARCH
-  // =========================
 
   void clearSearch() {
     searchController.clear();

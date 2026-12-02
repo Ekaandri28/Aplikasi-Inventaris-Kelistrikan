@@ -130,3 +130,76 @@ class HomeStyle {
 }
 
 
+
+// =========================
+// POPULAR ITEMS
+// =========================
+
+extension HomePopularItemsStyle on HomeStyle {
+  static const Color popularText = Color(0xFF1F2937);
+  static const Color popularTitle = Color(0xFF111827);
+  static const Color popularMuted = Color(0xFF6B7280);
+  static const Color popularTeal = Color(0xFF1CA393);
+  static const Color popularDarkTeal = Color(0xFF1B5E54);
+  static const Color popularOrange = Color(0xFFF97316);
+  static const Color popularBackground = Color(0xFFF3F4F6);
+  static const Color popularBorder = Color(0xFFF3F4F6);
+
+  static const TextStyle popularSectionTitle = TextStyle(
+    color: popularTitle,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    height: 1.38,
+  );
+
+  static const TextStyle popularSectionSubtitle = TextStyle(
+    color: popularMuted,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    height: 1.25,
+  );
+
+  static const TextStyle popularCardTitle = TextStyle(
+    color: popularText,
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    height: 1.33,
+  );
+
+  static const TextStyle popularItemName = TextStyle(
+    color: popularText,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 1.33,
+  );
+
+  static const TextStyle popularItemCount = TextStyle(
+    color: popularTeal,
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+  );
+
+  static const TextStyle popularItemPercentage = TextStyle(
+    color: Color(0xFF0D9488),
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+  );
+
+  static const BoxDecoration popularCardDecoration = BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.all(Radius.circular(16)),
+    border: Border.fromBorderSide(
+      BorderSide(
+        width: 1,
+        color: Color(0x99ECFDF5),
+      ),
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: Color(0x0C000000),
+        blurRadius: 2,
+        offset: Offset(0, 1),
+      ),
+    ],
+  );
+}

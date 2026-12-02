@@ -42,7 +42,7 @@ class ItemBarangCard extends StatefulWidget {
 }
 
 class _ItemBarangCardState extends State<ItemBarangCard> {
-  bool _isExpanded = false;
+  bool _isExpanded = true;
 
   bool get _isReady => widget.status.toUpperCase() == 'READY';
 
@@ -193,7 +193,18 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
               message: 'Informasi lokasi penyimpanan belum tersedia.',
             ),
 
-          if (widget.onLocationPressed != null && widget.lemari != null) ...[
+          const SizedBox(height: 12),
+
+          if (_specifications.isNotEmpty)
+            _buildSpecificationSection()
+          else
+            _buildUnavailableSection(
+              icon: Icons.memory_outlined,
+              title: 'SPESIFIKASI TEKNIS',
+              message: 'Informasi spesifikasi barang belum tersedia.',
+            ),
+
+          if (widget.lemari != null) ...[
             const SizedBox(height: 12),
             _buildLocationButton(),
           ],
@@ -237,7 +248,7 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
               message: 'Data peminjam belum tersedia.',
             ),
 
-          if (widget.onLocationPressed != null && widget.lemari != null) ...[
+          if (widget.lemari != null) ...[
             const SizedBox(height: 12),
             _buildLocationButton(),
           ],
@@ -259,6 +270,11 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
           const SizedBox(height: 12),
 
           _buildMaintenanceSection(),
+
+          if (widget.lemari != null) ...[
+            const SizedBox(height: 12),
+            _buildLocationButton(),
+          ],
         ],
 
         // -----------------------------------------------------
@@ -536,42 +552,48 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
               const Icon(
                 Icons.memory_outlined,
                 size: 16,
-                color: BarangStyle.itemLocationTitleColor,
+                color: BarangStyle.primary,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 7),
               Text(
                 'SPESIFIKASI TEKNIS',
-                style: BarangStyle.itemLocationHeadingStyle,
+                style: BarangStyle.specificationHeadingStyle,
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          ..._specifications.map(
-            (spec) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
+          const SizedBox(height: 12),
+          ..._specifications.asMap().entries.map((entry) {
+            final spec = entry.value;
+            final isLast = entry.key == _specifications.length - 1;
+
+            return Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 10),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      spec['label'] ?? '',
-                      style: BarangStyle.itemLocationLabelStyle,
-                    ),
+                  Text(
+                    spec['label'] ?? '',
+                    style: BarangStyle.specificationLabelStyle,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 6,
-                    child: Text(
-                      spec['value'] ?? '',
-                      textAlign: TextAlign.right,
-                      style: BarangStyle.itemLocationValueStyle,
-                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    spec['value'] ?? '',
+                    textAlign: TextAlign.left,
+                    softWrap: true,
+                    style: BarangStyle.specificationValueStyle,
                   ),
+                  if (!isLast) ...[
+                    const SizedBox(height: 8),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE2E8F0),
+                    ),
+                  ],
                 ],
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );
@@ -598,7 +620,7 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'SEDANG DIPINJAM',
+                'DIPINJAM',
                 style: TextStyle(
                   color: Color(0xFFB45309),
                   fontSize: 11,

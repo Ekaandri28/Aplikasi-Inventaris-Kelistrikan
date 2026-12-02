@@ -139,9 +139,7 @@ class PeminjamCard extends GetView<PeminjamController> {
               ),
               const SizedBox(height: 4),
               Text(
-                peminjam['identitas'].toString().startsWith('NIM:')
-                    ? peminjam['identitas'].toString()
-                    : 'NIP: ${peminjam['identitas']}',
+                'ID: ${peminjam['identitas']}',
                 style: const TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 10,

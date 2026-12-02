@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -22,23 +21,22 @@ class HomeHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Ruang untuk status bar HP
-          SizedBox(
-            height: MediaQuery.of(context).padding.top,
-          ),
+          // STATUS BAR
+          SizedBox(height: MediaQuery.of(context).padding.top),
 
           // =========================
-          // INSTITUTION HEADER
+          // HEADER IDENTITAS
           // =========================
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Logo sementara
+              // LOGO SEMENTARA
               Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.electrical_services_rounded,
@@ -49,10 +47,11 @@ class HomeHeader extends StatelessWidget {
 
               const SizedBox(width: 10),
 
-              // Nama instansi
+              // IDENTITAS INSTANSI
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'BBPPMPV BMTI',
@@ -67,22 +66,20 @@ class HomeHeader extends StatelessWidget {
                 ),
               ),
 
-              // Profile button
+              // AVATAR PROFIL
               Material(
                 color: HomeStyle.orange,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
-                  onTap: () {
-                    Get.toNamed('/profil');
-                  },
+                  onTap: () => Get.toNamed('/profil'),
                   child: const SizedBox(
-                    width: 42,
-                    height: 42,
+                    width: 38,
+                    height: 38,
                     child: Icon(
                       Icons.person_rounded,
                       color: Colors.white,
-                      size: 23,
+                      size: 22,
                     ),
                   ),
                 ),
@@ -90,10 +87,10 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
 
           // =========================
-          // WELCOME
+          // INFORMASI PENGGUNA
           // =========================
           const Text(
             'Selamat Datang!',
@@ -107,46 +104,70 @@ class HomeHeader extends StatelessWidget {
             style: HomeStyle.userName,
           ),
 
-          const SizedBox(height: 5),
+          const SizedBox(height: 8),
 
+          // EMAIL
+          Row(
+            children: [
+              const Icon(
+                Icons.email_outlined,
+                size: 13,
+                color: HomeStyle.mintLight,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Email belum terhubung',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                  color: HomeStyle.mintLight,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 6),
+
+          // SUBTITLE APLIKASI
           const Text(
             'Sistem Inventaris Peralatan Kelistrikan',
             style: HomeStyle.applicationSubtitle,
           ),
 
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
 
           // =========================
-          // MANAGEMENT PANEL
+          // PANEL PENGELOLAAN
           // =========================
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+              horizontal: 16,
+              vertical: 10,
             ),
             decoration: BoxDecoration(
               color: HomeStyle.primaryDark,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF327D70),
+                color: const Color(0x330D9488),
+                width: 1,
               ),
             ),
             child: const Row(
               children: [
                 Icon(
                   Icons.dashboard_customize_rounded,
-                  size: 19,
-                  color: HomeStyle.mint,
+                  size: 16,
+                  color: HomeStyle.mintLight,
                 ),
-                SizedBox(width: 10),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Panel Pengelolaan Inventaris',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      color: HomeStyle.mintLight,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

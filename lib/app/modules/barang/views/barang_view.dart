@@ -18,9 +18,6 @@ class BarangView extends GetView<BarangController> {
     return Scaffold(
       backgroundColor: BarangStyle.background,
 
-      // =========================
-      // BODY
-      // =========================
       body: SafeArea(
         bottom: false,
         child: ListView(
@@ -40,51 +37,42 @@ class BarangView extends GetView<BarangController> {
             // SEARCH DAN FILTER
             const SearchAndFilters(),
 
-            // DAFTAR BARANG
-            _buildSectionTitle(),
+            // DAFTAR BARANG DINAMIS
+            Obx(() {
+              final items = controller.filteredItems;
 
-            // ITEM 1 - READY
-            const ItemBarangCard(
-              kodeBarang: 'FLK-87V-001',
-              namaBarang: 'Fluke 87V Industrial Multimeter',
-              status: 'READY',
-              ruangan: 'Lab Elektronika Dasar',
-              lemari: 'Lemari A1',
-              rak: 'Rak 1 (Atas)',
-            ),
-
-            // ITEM 2 - DIPINJAM
-            const ItemBarangCard(
-              kodeBarang: 'KYO-2002-002',
-              namaBarang: 'Kyoritsu Clamp Meter',
-              status: 'DIPINJAM',
-              ruangan: 'Lab Pengukuran',
-              lemari: 'Lemari 01 CAB-LAB1-01',
-              rak: 'Rak 2 Tengah',
-            ),
-
-            // ITEM 3 - DIPINJAM
-            const ItemBarangCard(
-              kodeBarang: 'MGR-MIT-008',
-              namaBarang: 'Megger MIT420/2 Tester',
-              status: 'DIPINJAM',
-            ),
-
-            // ITEM 4 - MAINTENANCE
-            const ItemBarangCard(
-              kodeBarang: 'FLK-1AC-004',
-              namaBarang: 'Voltage Tester Fluke 1AC-II',
-              status: 'MAINTENANCE',
-            ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (items.isEmpty)
+                    _buildEmptyState()
+                  else
+                    ...items.map(
+                      (item) => ItemBarangCard(
+                        kodeBarang: item.kodeBarang,
+                        namaBarang: item.namaBarang,
+                        status: item.status,
+                        ruangan: item.ruangan,
+                        lemari: item.lemari,
+                        rak: item.rak,
+                        spesifikasi: item.spesifikasi,
+                        namaPeminjam: item.namaPeminjam,
+                        jabatanPeminjam: item.jabatanPeminjam,
+                        inisialPeminjam: item.inisialPeminjam,
+                        batasPengembalian: item.batasPengembalian,
+                        onLocationPressed: () => _openCabinetForItem(item),
+                      ),
+                    ),
+                ],
+              );
+            }),
 
             const SizedBox(height: 24),
           ],
         ),
       ),
 
-      // =========================
       // BOTTOM NAVIGATION
-      // =========================
       bottomNavigationBar: HomeBottomNavigation(
         selectedIndex: 1,
         onTap: _changeMenu,
@@ -92,9 +80,23 @@ class BarangView extends GetView<BarangController> {
     );
   }
 
-  // =========================
+  void _openCabinetForItem(dynamic item) {
+    Get.toNamed(
+      Routes.detailLemari,
+      arguments: {
+        'kodeLemari': item.lemari ?? '-',
+        'namaLemari': item.lemari ?? 'Lemari',
+        'lokasiRak': item.rak ?? '-',
+        'namaRuangan': item.ruangan ?? '-',
+        'selectedNamaBarang': item.namaBarang,
+      },
+    );
+  }
+
+  // =========================================================
   // NAVIGATION
-  // =========================
+  // =========================================================
+
   void _changeMenu(int index) {
     final menuRoutes = [
       Routes.home,
@@ -106,35 +108,60 @@ class BarangView extends GetView<BarangController> {
 
     if (index < 0 || index >= menuRoutes.length) return;
 
-    // Jika menekan tab Barang yang sedang aktif,
-    // tidak perlu berpindah halaman.
     if (index == 1) return;
 
     Get.offNamed(menuRoutes[index]);
   }
 
-  // =========================
-  // SECTION TITLE
-  // =========================
-  Widget _buildSectionTitle() {
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(16, 20, 16, 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  // =========================================================
+  // EMPTY STATE
+  // =========================================================
+
+  Widget _buildEmptyState() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
         children: [
-          Text(
-            'Daftar Barang',
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDFA),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.inventory_2_outlined,
+              size: 28,
+              color: BarangStyle.primary,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          const Text(
+            'Barang tidak ditemukan',
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
               color: Color(0xFF1E293B),
             ),
           ),
-          Text(
-            '4 Barang',
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Coba gunakan kata kunci atau filter yang berbeda.',
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w600,
+              height: 1.5,
               color: Color(0xFF64748B),
             ),
           ),

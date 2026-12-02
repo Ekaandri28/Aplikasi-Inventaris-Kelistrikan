@@ -145,7 +145,7 @@ class InventoryConditionCard extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _CategoryCard(
-            label: 'Servis',
+            label: 'Maintenance',
             value: service,
             color: BarangStyle.serviceColor,
             valueColor: BarangStyle.serviceText,

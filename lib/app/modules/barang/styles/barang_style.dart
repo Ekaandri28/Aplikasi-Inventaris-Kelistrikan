@@ -252,6 +252,31 @@ class BarangStyle {
     height: 1.38,
   );
 
+  // SPESIFIKASI TEKNIS
+  static const TextStyle specificationHeadingStyle = TextStyle(
+    color: Color(0xFF1E293B),
+    fontSize: 13,
+    fontWeight: FontWeight.w800,
+    height: 1.4,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static const TextStyle specificationLabelStyle = TextStyle(
+    color: Color(0xFF64748B),
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    height: 1.5,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
+  static const TextStyle specificationValueStyle = TextStyle(
+    color: Color(0xFF1E293B),
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    height: 1.5,
+    fontFamily: 'Plus Jakarta Sans',
+  );
+
   static const TextStyle itemActionStyle = TextStyle(
     color: white,
     fontSize: 12,

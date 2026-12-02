@@ -14,7 +14,7 @@ class RecentBorrowingActivity extends StatelessWidget {
       role: 'Teknisi Listrik',
       item: 'Multimeter Digital Fluke 87',
       time: 'Hari ini, 10:15 WIB',
-      status: 'Sedang Dipinjam',
+      status: 'Dipinjam',
       type: _ActivityType.borrowed,
     ),
     _ActivityData(
@@ -23,7 +23,7 @@ class RecentBorrowingActivity extends StatelessWidget {
       role: 'Instruktur Otomasi',
       item: 'Tang Ampere Kyoritsu 2002PA',
       time: 'Kemarin, 14:30 WIB',
-      status: 'Sudah Kembali',
+      status: 'Dikembalikan',
       type: _ActivityType.returned,
     ),
     _ActivityData(

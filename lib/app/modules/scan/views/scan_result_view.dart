@@ -304,7 +304,7 @@ class _ScanResultViewState extends State<ScanResultView> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'ID: $idBarang',
+                            'Asset Tag: $idBarang',
                             style: ScanResultStyle.itemId,
                           ),
                         ),

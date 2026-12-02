@@ -1,7 +1,5 @@
 part of 'app_pages.dart';
 
-// DO NOT EDIT. This is code generated via package:get_cli/get_cli.dart
-
 abstract class Routes {
   Routes._();
 
@@ -13,6 +11,10 @@ abstract class Routes {
   static const ruangan = _Paths.ruangan;
   static const profil = _Paths.profil;
   static const keranjang = _Paths.keranjang;
+  static const isiRuangan = _Paths.isiRuangan;
+  static const detailLemari = _Paths.detailLemari;
+  static const detailUnitLemari = _Paths.detailUnitLemari;
+  static const formulirPeminjaman = _Paths.formulirPeminjaman;
 }
 
 abstract class _Paths {
@@ -26,4 +28,8 @@ abstract class _Paths {
   static const ruangan = '/ruangan';
   static const profil = '/profil';
   static const keranjang = '/keranjang';
+  static const isiRuangan = '/isi-ruangan';
+  static const detailLemari = '/detail-lemari';
+  static const detailUnitLemari = '/detail-unit-lemari';
+  static const formulirPeminjaman = '/formulir-peminjaman';
 }

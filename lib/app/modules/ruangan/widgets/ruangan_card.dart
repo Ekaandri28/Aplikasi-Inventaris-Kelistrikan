@@ -6,16 +6,14 @@ import '../styles/ruangan_style.dart';
 class RuanganCard extends StatelessWidget {
   final RuanganData room;
 
-  const RuanganCard({
-    super.key,
-    required this.room,
-  });
+  const RuanganCard({super.key, required this.room});
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _getStatusColor();
-    final statusBackground = _getStatusBackground();
-    final statusBorder = _getStatusBorder();
+    final availabilityColor = _getAvailabilityColor();
+    final availabilityBackground = _getAvailabilityBackground();
+    final availabilityBorder = _getAvailabilityBorder();
+    final availabilityLabel = _getAvailabilityLabel();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -39,16 +37,9 @@ class RuanganCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: room.iconBackground,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: room.iconBorder,
-                      width: 1,
-                    ),
+                    border: Border.all(color: room.iconBorder, width: 1),
                   ),
-                  child: Icon(
-                    room.icon,
-                    size: 21,
-                    color: room.iconColor,
-                  ),
+                  child: Icon(room.icon, size: 21, color: room.iconColor),
                 ),
                 const SizedBox(width: 12),
 
@@ -56,10 +47,7 @@ class RuanganCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        room.name,
-                        style: RuanganStyle.roomName,
-                      ),
+                      Text(room.name, style: RuanganStyle.roomName),
                       const SizedBox(height: 2),
                       Text(
                         room.description,
@@ -76,17 +64,14 @@ class RuanganCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: statusBackground,
-                    border: Border.all(
-                      color: statusBorder,
-                      width: 1,
-                    ),
+                    color: availabilityBackground,
+                    border: Border.all(color: availabilityBorder, width: 1),
                     borderRadius: BorderRadius.circular(9999),
                   ),
                   child: Text(
-                    room.status,
+                    availabilityLabel,
                     style: RuanganStyle.statusText.copyWith(
-                      color: statusColor,
+                      color: availabilityColor,
                     ),
                   ),
                 ),
@@ -98,7 +83,6 @@ class RuanganCard extends StatelessWidget {
             // =========================
             // AVAILABILITY
             // =========================
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -109,7 +93,7 @@ class RuanganCard extends StatelessWidget {
                 Text(
                   '${room.available} / ${room.total} Unit (${room.percentage}%)',
                   style: RuanganStyle.availabilityValue.copyWith(
-                    color: statusColor,
+                    color: availabilityColor,
                   ),
                 ),
               ],
@@ -131,7 +115,7 @@ class RuanganCard extends StatelessWidget {
                   child: Container(
                     height: 6,
                     decoration: BoxDecoration(
-                      color: room.progressColor,
+                      color: availabilityColor,
                       borderRadius: BorderRadius.circular(9999),
                     ),
                   ),
@@ -144,7 +128,6 @@ class RuanganCard extends StatelessWidget {
             // =========================
             // PERSON IN CHARGE
             // =========================
-
             Container(
               width: double.infinity,
               padding: const EdgeInsets.only(top: 8),
@@ -160,36 +143,35 @@ class RuanganCard extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor() {
-    switch (room.statusType) {
-      case RuanganStatusType.ready:
-        return RuanganStyle.greenText;
-      case RuanganStatusType.maintenance:
-        return RuanganStyle.yellowText;
-      case RuanganStatusType.repair:
-        return RuanganStyle.redText;
-    }
+  String _getAvailabilityLabel() {
+    final percentage = room.percentage;
+
+    if (percentage == 100) return 'Lengkap';
+    if (percentage >= 70) return 'Hampir Lengkap';
+    return 'Ketersediaan Rendah';
   }
 
-  Color _getStatusBackground() {
-    switch (room.statusType) {
-      case RuanganStatusType.ready:
-        return RuanganStyle.greenBackground;
-      case RuanganStatusType.maintenance:
-        return RuanganStyle.yellowBackground;
-      case RuanganStatusType.repair:
-        return RuanganStyle.redBackground;
-    }
+  Color _getAvailabilityColor() {
+    final percentage = room.percentage;
+
+    if (percentage == 100) return RuanganStyle.greenText;
+    if (percentage >= 70) return RuanganStyle.orangeText;
+    return RuanganStyle.redText;
   }
 
-  Color _getStatusBorder() {
-    switch (room.statusType) {
-      case RuanganStatusType.ready:
-        return RuanganStyle.greenBorder;
-      case RuanganStatusType.maintenance:
-        return RuanganStyle.yellowBorder;
-      case RuanganStatusType.repair:
-        return RuanganStyle.redBorder;
-    }
+  Color _getAvailabilityBackground() {
+    final percentage = room.percentage;
+
+    if (percentage == 100) return RuanganStyle.greenBackground;
+    if (percentage >= 70) return RuanganStyle.orangeBackground;
+    return RuanganStyle.redBackground;
+  }
+
+  Color _getAvailabilityBorder() {
+    final percentage = room.percentage;
+
+    if (percentage == 100) return RuanganStyle.greenBorder;
+    if (percentage >= 70) return RuanganStyle.orangeBorder;
+    return RuanganStyle.redBorder;
   }
 }
