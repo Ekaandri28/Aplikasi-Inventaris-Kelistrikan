@@ -23,6 +23,7 @@ class RuanganView extends GetView<RuanganController> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          controller: controller.scrollController,
           padding: EdgeInsets.zero,
           children: [
             // HEADER
@@ -32,35 +33,40 @@ class RuanganView extends GetView<RuanganController> {
             const RuanganSearchFilter(),
 
             // SECTION TITLE
-            const RuanganSectionHeader(),
+            RuanganSectionHeader(totalUnits: controller.response.totalUnits),
 
             // ROOM LIST
             Obx(() {
-              final roomList = controller.filteredRooms;
+              final filteredRooms = controller.filteredRooms;
+              final roomList = controller.visibleRooms;
 
-              if (roomList.isEmpty) {
+              if (filteredRooms.isEmpty) {
                 return _buildEmptyState();
               }
 
               return Column(
-                children: roomList.map((room) {
-                  return GestureDetector(
-                    onTap: () {
-                      Get.toNamed(
-                        Routes.isiRuangan,
-                        arguments: {
-                          'namaRuangan': room.name,
-                          'deskripsi': room.description,
-                          'status': room.status,
-                          'picNama': room.personInCharge,
-                          'jumlahTersedia': room.available,
-                          'jumlahTotal': room.total,
-                        },
-                      );
-                    },
-                    child: RuanganCard(room: room),
-                  );
-                }).toList(),
+                children: [
+                  ...roomList.map((room) {
+                    return GestureDetector(
+                      onTap: () {
+                        Get.toNamed(
+                          Routes.isiRuangan,
+                          arguments: {
+                            'namaRuangan': room.name,
+                            'deskripsi': room.description,
+                            'status': room.status,
+                            'picNama': room.personInCharge,
+                            'jumlahTersedia': room.available,
+                            'jumlahTotal': room.total,
+                          },
+                        );
+                      },
+                      child: RuanganCard(room: room),
+                    );
+                  }),
+                  if (controller.isLoadingMore.value)
+                    const _RuanganLoadingIndicator(),
+                ],
               );
             }),
 
@@ -106,10 +112,7 @@ class RuanganView extends GetView<RuanganController> {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 36,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
       decoration: RuanganStyle.cardDecoration,
       child: const Column(
         children: [
@@ -131,12 +134,39 @@ class RuanganView extends GetView<RuanganController> {
           Text(
             'Coba gunakan kata kunci atau filter lainnya.',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: RuanganStyle.subtitle,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: RuanganStyle.subtitle, fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _RuanganLoadingIndicator extends StatelessWidget {
+  const _RuanganLoadingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: Column(
+          children: [
+            SizedBox(
+              width: 25,
+              height: 25,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Color(0xFF0D9488),
+              ),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Memuat ruangan berikutnya...',
+              style: TextStyle(fontSize: 11, color: RuanganStyle.subtitle),
+            ),
+          ],
+        ),
       ),
     );
   }

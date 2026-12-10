@@ -1,182 +1,255 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class BarangData {
-  final String kodeBarang;
-  final String namaBarang;
-  final String status;
-  final String? ruangan;
-  final String? lemari;
-  final String? rak;
-  final List<Map<String, String>> spesifikasi;
-  final String? namaPeminjam;
-  final String? jabatanPeminjam;
-  final String? inisialPeminjam;
-  final String? batasPengembalian;
-
-  const BarangData({
-    required this.kodeBarang,
-    required this.namaBarang,
-    required this.status,
-    this.ruangan,
-    this.lemari,
-    this.rak,
-    this.spesifikasi = const [],
-    this.namaPeminjam,
-    this.jabatanPeminjam,
-    this.inisialPeminjam,
-    this.batasPengembalian,
-  });
-}
+import '../../../data/models/barang/barang_model.dart';
+import '../../../data/repositories/barang_repository.dart';
 
 class BarangController extends GetxController {
+  BarangController({required this.repository});
+
+  final BarangRepository repository;
+
   final TextEditingController searchController = TextEditingController();
+  final ScrollController scrollController = ScrollController();
+
+  final RxInt visibleItemCount = 8.obs;
+  final RxBool isLoadingMore = false.obs;
+
+  static const int pageSize = 8;
 
   final RxString searchQuery = ''.obs;
-  final RxString selectedRoom = 'Semua Ruangan'.obs;
-  final RxString selectedStatus = 'Semua Status'.obs;
+  final RxString selectedRoom = ''.obs;
+  final RxString selectedStatus = ''.obs;
+  final RxString selectedCabinet = ''.obs;
+  final RxString selectedBrand = ''.obs;
+  final RxString selectedItemName = ''.obs;
 
-  final List<String> roomFilters = const [
-    'Semua Ruangan',
-    'Lab Pengukuran Listrik',
-    'Lab Instalasi Tenaga Listrik',
-    'Lab Otomasi & Kontrol (PLC)',
-    'Lab Elektronika Daya',
-    'Bengkel Mesin Listrik',
+  late final BarangResponseModel barangResponse;
+
+  late final BarangSummaryModel summary;
+
+  late final BarangFilterOptionsModel filterOptions;
+
+  late final BarangSearchModel searchConfig;
+
+  late final List<BarangModel> barangGroups;
+
+  late final List<BarangItemModel> items;
+
+  String get allRoomLabel =>
+      filterOptions.roomName.firstWhere((option) => option.value == null).label;
+
+  String get allStatusLabel =>
+      filterOptions.status.firstWhere((option) => option.value == null).label;
+
+  List<String> get roomFilters =>
+      filterOptions.roomName.map((option) => option.label).toList();
+
+  String get allCabinetLabel => 'Semua Lemari';
+  String get allBrandLabel => 'Semua Merek';
+  String get allItemNameLabel => 'Semua Jenis Alat';
+
+  List<String> get cabinetFilters => [
+    allCabinetLabel,
+    ...barangGroups.map((group) => group.cabinetName).toSet(),
   ];
 
-  final List<Map<String, String>> statusFilters = const [
-    {'label': 'Semua Status', 'value': 'Semua Status'},
-    {'label': 'Ready', 'value': 'READY'},
-    {'label': 'Dipinjam', 'value': 'DIPINJAM'},
-    {'label': 'Maintenance', 'value': 'MAINTENANCE'},
+  List<String> get brandFilters => [
+    allBrandLabel,
+    ...barangGroups.map((group) => group.brand).toSet(),
   ];
 
-  final List<BarangData> items = const [
-    BarangData(
-      kodeBarang: 'FLK-87V-001',
-      namaBarang: 'Fluke 87V Industrial Multimeter',
-      status: 'READY',
-      ruangan: 'Lab Elektronika Daya',
-      lemari: 'Lemari A1',
-      rak: 'Rak 1 (Atas)',
-      spesifikasi: [
-        {'label': 'Tipe & Fitur:', 'value': 'Digital Multimeter, True-RMS'},
-        {
-          'label': 'Rating Keselamatan:',
-          'value': 'CAT IV 600V / CAT III 1000V',
-        },
-        {
-          'label': 'Akurasi & Resolusi:',
-          'value': '0.05% DC • 4-1/2 Digit (20.000 cacah)',
-        },
-      ],
-    ),
-    BarangData(
-      kodeBarang: 'KYO-2002-002',
-      namaBarang: 'Kyoritsu Clamp Meter',
-      status: 'DIPINJAM',
-      ruangan: 'Lab Pengukuran Listrik (Gedung B Lt. 1)',
-      lemari: 'Lemari 01 (CAB-LAB1-01)',
-      rak: 'Rak 2 (Tengah)',
-      spesifikasi: [
-        {'label': 'Tipe & Fitur:', 'value': 'Tang Ampere Digital, True-RMS'},
-        {
-          'label': 'Rating Keselamatan:',
-          'value': 'CAT IV 600V / CAT III 1000V',
-        },
-        {'label': 'Rentang Arus AC:', 'value': '2000A AC • Jaw Ø55mm'},
-      ],
-      namaPeminjam: 'Ahmad Rifai',
-      jabatanPeminjam: 'Teknisi Listrik Maintenance',
-      inisialPeminjam: 'AR',
-      batasPengembalian: '26 Okt 2024, 16:00 WIB',
-    ),
-    BarangData(
-      kodeBarang: 'MGR-MIT-008',
-      namaBarang: 'Megger MIT420/2 Tester',
-      status: 'DIPINJAM',
-      ruangan: 'Lab Instalasi Tenaga Listrik',
-      lemari: 'Lemari B1',
-      rak: 'Rak 2 (Tengah)',
-      spesifikasi: [
-        {'label': 'Tipe & Fitur:', 'value': 'Insulation Tester'},
-        {'label': 'Rentang Pengukuran:', 'value': '50V - 1000V'},
-      ],
-      namaPeminjam: 'Bambang Setiawan',
-      jabatanPeminjam: 'Instruktur Elektronika',
-      inisialPeminjam: 'BS',
-      batasPengembalian: '28 Okt 2024, 16:00 WIB',
-    ),
-    BarangData(
-      kodeBarang: 'FLK-1AC-004',
-      namaBarang: 'Voltage Tester Fluke 1AC-II',
-      status: 'MAINTENANCE',
-      ruangan: 'Lab Elektronika Daya',
-      lemari: 'Lemari A2',
-      rak: 'Rak 1 (Atas)',
-      spesifikasi: [
-        {'label': 'Tipe & Fitur:', 'value': 'Non-Contact Voltage Tester'},
-        {'label': 'Rentang Tegangan:', 'value': '90V - 1000V AC'},
-      ],
-    ),
+  List<String> get itemNameFilters => [
+    allItemNameLabel,
+    ...barangGroups.map((group) => group.itemName).toSet(),
   ];
 
-  List<BarangData> get filteredItems {
+  int get activeFilterCount {
+    return [
+      selectedRoom.value != allRoomLabel,
+      selectedStatus.value != allStatusLabel,
+      selectedCabinet.value != allCabinetLabel,
+      selectedBrand.value != allBrandLabel,
+      selectedItemName.value != allItemNameLabel,
+    ].where((active) => active).length;
+  }
+
+  List<Map<String, String>> get statusFilters => filterOptions.status
+      .map(
+        (option) => {
+          'label': option.label,
+          'value': option.value ?? allStatusLabel,
+        },
+      )
+      .toList();
+
+  @override
+  void onInit() {
+    super.onInit();
+
+    barangResponse = repository.getBarangData();
+    summary = barangResponse.summary;
+    filterOptions = barangResponse.filterOptions;
+    searchConfig = barangResponse.search;
+    barangGroups = barangResponse.data;
+    items = barangResponse.items;
+
+    selectedRoom.value = allRoomLabel;
+    selectedStatus.value = allStatusLabel;
+    selectedCabinet.value = allCabinetLabel;
+    selectedBrand.value = allBrandLabel;
+    selectedItemName.value = allItemNameLabel;
+
+    scrollController.addListener(_handleScroll);
+  }
+
+  List<BarangItemModel> get visibleItems {
+    return filteredItems.take(visibleItemCount.value).toList();
+  }
+
+  bool get hasMoreItems => visibleItemCount.value < filteredItems.length;
+
+  void _handleScroll() {
+    if (!scrollController.hasClients || isLoadingMore.value || !hasMoreItems) {
+      return;
+    }
+
+    if (scrollController.position.extentAfter < 350) {
+      loadMoreItems();
+    }
+  }
+
+  Future<void> loadMoreItems() async {
+    if (isLoadingMore.value || !hasMoreItems) return;
+
+    isLoadingMore.value = true;
+
+    await Future.delayed(const Duration(milliseconds: 650));
+
+    final nextCount = visibleItemCount.value + pageSize;
+    visibleItemCount.value = nextCount > filteredItems.length
+        ? filteredItems.length
+        : nextCount;
+
+    isLoadingMore.value = false;
+  }
+
+  void _resetPagination() {
+    visibleItemCount.value = pageSize;
+
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0);
+    }
+  }
+
+  BarangModel? _findGroupForUnit(String idEquipment) {
+    for (final group in barangGroups) {
+      final matchingUnit = group.units.any(
+        (unit) => unit.idEquipment == idEquipment,
+      );
+
+      if (matchingUnit) return group;
+    }
+
+    return null;
+  }
+
+  List<BarangItemModel> get filteredItems {
     final query = searchQuery.value.trim().toLowerCase();
     final room = selectedRoom.value;
     final status = selectedStatus.value;
+    final cabinet = selectedCabinet.value;
+    final brand = selectedBrand.value;
+    final itemName = selectedItemName.value;
 
     return items.where((item) {
-      final searchableText = [
-        item.kodeBarang,
-        item.namaBarang,
-        item.status,
-        item.ruangan ?? '',
-        item.lemari ?? '',
-        item.rak ?? '',
-      ].join(' ').toLowerCase();
+      final group = _findGroupForUnit(item.idEquipment);
+
+      final searchableValues = <String, String>{
+        'id_equipment': item.idEquipment,
+        'item_name': item.itemName,
+        'status': item.status,
+        'room_name': item.location.roomName,
+        'cabinet_name': item.location.cabinetName,
+        'location_in_room': item.location.locationInRoom,
+        'item_code': group?.itemCode ?? '',
+        'brand': group?.brand ?? '',
+      };
+
+      final searchableText = searchConfig.searchFields
+          .map((field) => searchableValues[field] ?? '')
+          .join(' ')
+          .toLowerCase();
 
       final matchesSearch = query.isEmpty || searchableText.contains(query);
-      final itemRoom = (item.ruangan ?? '').trim().toLowerCase();
-      final selectedRoomName = room.trim().toLowerCase();
 
-      // Cocokkan nama utama ruangan meskipun data memiliki
-      // tambahan keterangan gedung atau lantai.
       final matchesRoom =
-          room == 'Semua Ruangan' ||
-          itemRoom == selectedRoomName ||
-          itemRoom.startsWith('$selectedRoomName (');
-      final matchesStatus = status == 'Semua Status' || item.status == status;
+          room == allRoomLabel ||
+          item.location.roomName.trim().toLowerCase() ==
+              room.trim().toLowerCase();
 
-      return matchesSearch && matchesRoom && matchesStatus;
+      final matchesStatus = status == allStatusLabel || item.status == status;
+
+      final matchesCabinet =
+          cabinet == allCabinetLabel || item.location.cabinetName == cabinet;
+
+      final matchesBrand = brand == allBrandLabel || group?.brand == brand;
+
+      final matchesItemName =
+          itemName == allItemNameLabel || item.itemName == itemName;
+
+      return matchesSearch &&
+          matchesRoom &&
+          matchesStatus &&
+          matchesCabinet &&
+          matchesBrand &&
+          matchesItemName;
     }).toList();
   }
 
-  int get totalFilteredItems => filteredItems.length;
-
   void searchBarang(String value) {
     searchQuery.value = value;
+    _resetPagination();
   }
 
   void changeRoomFilter(String value) {
     selectedRoom.value = value;
+    _resetPagination();
   }
 
   void changeStatusFilter(String value) {
     selectedStatus.value = value;
+    _resetPagination();
+  }
+
+  void applyAdvancedFilters({
+    required String room,
+    required String cabinet,
+    required String brand,
+    required String itemName,
+  }) {
+    selectedRoom.value = room;
+    selectedCabinet.value = cabinet;
+    selectedBrand.value = brand;
+    selectedItemName.value = itemName;
+    _resetPagination();
   }
 
   void resetFilters() {
     searchController.clear();
     searchQuery.value = '';
-    selectedRoom.value = 'Semua Ruangan';
-    selectedStatus.value = 'Semua Status';
+    selectedRoom.value = allRoomLabel;
+    selectedStatus.value = allStatusLabel;
+    selectedCabinet.value = allCabinetLabel;
+    selectedBrand.value = allBrandLabel;
+    selectedItemName.value = allItemNameLabel;
+    _resetPagination();
   }
 
   @override
   void onClose() {
     searchController.dispose();
+    scrollController.dispose();
     super.onClose();
   }
 }

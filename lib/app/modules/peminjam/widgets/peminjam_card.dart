@@ -148,21 +148,6 @@ class PeminjamCard extends GetView<PeminjamController> {
                   color: Color(0xFF94A3B8),
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                peminjam['pekerjaan'].toString(),
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 11,
-                  height: 1.25,
-                  fontWeight: FontWeight.w600,
-                  color: _isLate
-                      ? const Color(0xFFDC2626)
-                      : _isReturned
-                      ? const Color(0xFF0D9488)
-                      : const Color(0xFF2563EB),
-                ),
-              ),
             ],
           ),
         ),

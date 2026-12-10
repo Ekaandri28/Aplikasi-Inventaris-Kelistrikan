@@ -1,12 +1,12 @@
 import 'package:get/get.dart';
 
-import '../controllers/formulir_peminjaman_controller.dart';
+import '../viewmodels/formulir_peminjaman_viewmodel.dart';
 
 class FormulirPeminjamanBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<FormulirPeminjamanController>(
-      () => FormulirPeminjamanController(),
+    Get.lazyPut<FormulirPeminjamanViewModel>(
+      () => FormulirPeminjamanViewModel(),
     );
   }
 }

@@ -1,175 +1,161 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class InventoryChart extends StatelessWidget {
+import '../controllers/home_controller.dart';
+
+class InventoryChart extends GetView<HomeController> {
   const InventoryChart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const ready = 10;
-    const maintenance = 2;
-    const total = ready + maintenance;
+    return Obx(() {
+      final data = controller.inventorySummary.value;
 
-    final persentaseReady = ready / total * 100;
-    final persentaseMaintenance = maintenance / total * 100;
+      if (data == null) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Grafik & Visualisasi Data',
-          style: TextStyle(
-            color: Color(0xFF111827),
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            height: 1.38,
+      final ready = data.readyUnits;
+      final maintenance = data.maintenanceUnits;
+      final readyPercentage = data.readyPercentage;
+      final maintenancePercentage = data.maintenancePercentage;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Grafik & Visualisasi Data',
+            style: TextStyle(
+              color: Color(0xFF111827),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              height: 1.38,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x99ECFDF5), width: 1),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0C000000),
-                blurRadius: 2,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Kereadyan Peralatan Listrik',
-                      style: TextStyle(
-                        color: Color(0xFF1F2937),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        height: 1.33,
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0x99ECFDF5)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0C000000),
+                  blurRadius: 2,
+                  offset: Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Ketersediaan Peralatan Listrik',
+                        style: TextStyle(
+                          color: Color(0xFF1F2937),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE6F8F2),
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF199885),
-                            shape: BoxShape.circle,
-                          ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F8F2),
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                      child: Text(
+                        '${readyPercentage.toStringAsFixed(1)}% Ready',
+                        style: const TextStyle(
+                          color: Color(0xFF199885),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${persentaseReady.toStringAsFixed(1)}% Ready',
-                          style: const TextStyle(
-                            color: Color(0xFF199885),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  SizedBox(
-                    width: 96,
-                    height: 96,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        CustomPaint(
-                          size: const Size(96, 96),
-                          painter: _DonutChartPainter(
-                            ready: ready,
-                            maintenance: maintenance,
-                          ),
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${persentaseReady.toStringAsFixed(0)}%',
-                              style: const TextStyle(
-                                color: Color(0xFF1F2937),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                height: 1.25,
-                              ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      height: 96,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CustomPaint(
+                            size: const Size(96, 96),
+                            painter: _DonutChartPainter(
+                              ready: ready,
+                              maintenance: maintenance,
                             ),
-                            const Text(
-                              'READY',
-                              style: TextStyle(
-                                color: Color(0xFF0D9488),
-                                fontSize: 8,
-                                fontWeight: FontWeight.w700,
-                                height: 1.5,
-                                letterSpacing: 0.4,
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${readyPercentage.toStringAsFixed(0)}%',
+                                style: const TextStyle(
+                                  color: Color(0xFF1F2937),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              const Text(
+                                'READY',
+                                style: TextStyle(
+                                  color: Color(0xFF0D9488),
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _buildLegend(
-                          color: const Color(0xFF10B981),
-                          backgroundColor: const Color(0xB2F9FAFB),
-                          title: 'Ready',
-                          jumlah: ready,
-                          persentase: persentaseReady,
-                        ),
-                        const SizedBox(height: 8),
-                        _buildLegend(
-                          color: const Color(0xFFF43F5E),
-                          backgroundColor: const Color(0x7FFEF2F2),
-                          title: 'Maintenance',
-                          jumlah: maintenance,
-                          persentase: persentaseMaintenance,
-                        ),
-                      ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _buildLegend(
+                            color: const Color(0xFF10B981),
+                            title: 'Ready',
+                            jumlah: ready,
+                            persentase: readyPercentage,
+                          ),
+                          const SizedBox(height: 8),
+                          _buildLegend(
+                            color: const Color(0xFFF43F5E),
+                            title: 'Maintenance',
+                            jumlah: maintenance,
+                            persentase: maintenancePercentage,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
   }
 
   Widget _buildLegend({
     required Color color,
-    required Color backgroundColor,
     required String title,
     required int jumlah,
     required double persentase,
@@ -178,7 +164,7 @@ class InventoryChart extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: color.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -196,21 +182,16 @@ class InventoryChart extends StatelessWidget {
                 color: Color(0xFF374151),
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                height: 1.33,
               ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 4),
           Text(
             '${persentase.toStringAsFixed(1)}%',
             style: TextStyle(
-              color: title == 'Maintenance'
-                  ? const Color(0xFFF43F5E)
-                  : const Color(0xFF1F2937),
+              color: color,
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              height: 1.33,
             ),
           ),
         ],
@@ -220,10 +201,10 @@ class InventoryChart extends StatelessWidget {
 }
 
 class _DonutChartPainter extends CustomPainter {
+  const _DonutChartPainter({required this.ready, required this.maintenance});
+
   final int ready;
   final int maintenance;
-
-  const _DonutChartPainter({required this.ready, required this.maintenance});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -232,33 +213,25 @@ class _DonutChartPainter extends CustomPainter {
     if (total == 0) return;
 
     final rect = Rect.fromLTWH(5, 5, size.width - 10, size.height - 10);
+    final values = [ready, maintenance];
+    const colors = [Color(0xFF10B981), Color(0xFFF43F5E)];
 
-    final readyAngle = ready / total * 2 * math.pi;
-    final maintenanceAngle = maintenance / total * 2 * math.pi;
+    var startAngle = -math.pi / 2;
 
-    const startAngle = -math.pi / 2;
+    for (var i = 0; i < values.length; i++) {
+      if (values[i] == 0) continue;
 
-    final readyPaint = Paint()
-      ..color = const Color(0xFF10B981)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round;
+      final sweepAngle = values[i] / total * 2 * math.pi;
 
-    final maintenancePaint = Paint()
-      ..color = const Color(0xFFF43F5E)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
-      ..strokeCap = StrokeCap.round;
+      final paint = Paint()
+        ..color = colors[i]
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, startAngle, readyAngle, false, readyPaint);
-
-    canvas.drawArc(
-      rect,
-      startAngle + readyAngle,
-      maintenanceAngle,
-      false,
-      maintenancePaint,
-    );
+      canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
+      startAngle += sweepAngle;
+    }
   }
 
   @override

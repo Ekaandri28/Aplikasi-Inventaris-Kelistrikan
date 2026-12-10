@@ -60,32 +60,22 @@ class IsiRuanganStyle {
   static const BoxDecoration cardDecoration = BoxDecoration(
     color: white,
     borderRadius: BorderRadius.all(Radius.circular(13)),
-    border: Border.fromBorderSide(
-      BorderSide(color: border, width: 1),
-    ),
+    border: Border.fromBorderSide(BorderSide(color: border, width: 1)),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x08000000),
-        blurRadius: 5,
-        offset: Offset(0, 2),
-      ),
+      BoxShadow(color: Color(0x08000000), blurRadius: 5, offset: Offset(0, 2)),
     ],
   );
 
   static const BoxDecoration searchDecoration = BoxDecoration(
     color: white,
     borderRadius: BorderRadius.all(Radius.circular(10)),
-    border: Border.fromBorderSide(
-      BorderSide(color: border),
-    ),
+    border: Border.fromBorderSide(BorderSide(color: border)),
   );
 
   static const BoxDecoration picDecoration = BoxDecoration(
     color: Color(0xFFF8FAFC),
     borderRadius: BorderRadius.all(Radius.circular(12)),
-    border: Border.fromBorderSide(
-      BorderSide(color: border),
-    ),
+    border: Border.fromBorderSide(BorderSide(color: border)),
   );
 
   static const BoxDecoration blueBadgeDecoration = BoxDecoration(
@@ -96,8 +86,6 @@ class IsiRuanganStyle {
   static const BoxDecoration readyDecoration = BoxDecoration(
     color: greenBackground,
     borderRadius: BorderRadius.all(Radius.circular(9)),
-    border: Border.fromBorderSide(
-      BorderSide(color: Color(0xFFA7F3D0)),
-    ),
+    border: Border.fromBorderSide(BorderSide(color: Color(0xFFA7F3D0))),
   );
 }

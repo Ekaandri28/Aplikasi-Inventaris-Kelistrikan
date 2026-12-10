@@ -22,10 +22,10 @@ class GoogleLoginButton extends GetView<LoginController> {
             borderRadius: BorderRadius.circular(30),
           ),
         ),
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
+            Text(
               'G',
               style: TextStyle(
                 fontSize: 23,
@@ -33,13 +33,10 @@ class GoogleLoginButton extends GetView<LoginController> {
                 color: Color(0xFF4285F4),
               ),
             ),
-            const SizedBox(width: 12),
-            const Text(
+            SizedBox(width: 12),
+            Text(
               'Masuk dengan Google',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ],
         ),

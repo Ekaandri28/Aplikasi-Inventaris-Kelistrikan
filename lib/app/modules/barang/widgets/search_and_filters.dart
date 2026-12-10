@@ -12,14 +12,25 @@ class SearchAndFilters extends GetView<BarangController> {
   static const Color _border = Color(0xFFE2E8F0);
   static const Color _surface = Color(0xFFF8FAFC);
 
-  // =========================================================
-  // FILTER BOTTOM SHEET
-  // =========================================================
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'Ready':
+        return const Color(0xFF059669);
+      case 'Dipinjam':
+        return const Color(0xFFD97706);
+      case 'Maintenance':
+        return const Color(0xFFDC2626);
+      default:
+        return BarangStyle.primary;
+    }
+  }
 
   void _showFilter(BuildContext context) {
-    var temporaryRoom = controller.selectedRoom.value;
     var temporaryStatus = controller.selectedStatus.value;
-    var roomExpanded = false;
+    var temporaryRoom = controller.selectedRoom.value;
+    var temporaryCabinet = controller.selectedCabinet.value;
+    var temporaryBrand = controller.selectedBrand.value;
+    var temporaryItemName = controller.selectedItemName.value;
 
     showModalBottomSheet<void>(
       context: context,
@@ -28,9 +39,13 @@ class SearchAndFilters extends GetView<BarangController> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final activeCount =
-                (temporaryRoom != 'Semua Ruangan' ? 1 : 0) +
-                (temporaryStatus != 'Semua Status' ? 1 : 0);
+            final activeCount = [
+              temporaryStatus != controller.allStatusLabel,
+              temporaryRoom != controller.allRoomLabel,
+              temporaryCabinet != controller.allCabinetLabel,
+              temporaryBrand != controller.allBrandLabel,
+              temporaryItemName != controller.allItemNameLabel,
+            ].where((active) => active).length;
 
             return Container(
               height: MediaQuery.of(context).size.height * 0.78,
@@ -41,7 +56,6 @@ class SearchAndFilters extends GetView<BarangController> {
               child: SafeArea(
                 child: Column(
                   children: [
-                    // HEADER
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 16, 16),
                       child: Column(
@@ -67,7 +81,6 @@ class SearchAndFilters extends GetView<BarangController> {
                                 child: const Icon(
                                   Icons.tune_rounded,
                                   color: BarangStyle.primary,
-                                  size: 21,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -87,8 +100,8 @@ class SearchAndFilters extends GetView<BarangController> {
                                     const SizedBox(height: 3),
                                     Text(
                                       activeCount == 0
-                                          ? 'Tampilkan semua barang'
-                                          : '$activeCount filter sedang dipilih',
+                                          ? 'Persempit daftar inventaris'
+                                          : '$activeCount filter tambahan dipilih',
                                       style: const TextStyle(
                                         fontFamily: 'Plus Jakarta Sans',
                                         fontSize: 11,
@@ -100,217 +113,76 @@ class SearchAndFilters extends GetView<BarangController> {
                               ),
                               IconButton(
                                 onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
-                                  Icons.close_rounded,
-                                  color: _textSecondary,
-                                ),
+                                icon: const Icon(Icons.close_rounded),
                               ),
                             ],
                           ),
                         ],
                       ),
                     ),
-
                     const Divider(height: 1, color: _border),
 
-                    // FILTER CONTENT
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildSectionHeading(
-                              icon: Icons.inventory_2_outlined,
-                              title: 'Status Barang',
-                              subtitle:
-                                  'Pilih kondisi barang yang ingin dilihat',
+                            _buildStatusFilter(
+                              selected: temporaryStatus,
+                              onChanged: (value) {
+                                setModalState(() => temporaryStatus = value);
+                              },
                             ),
-                            const SizedBox(height: 13),
-
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 9,
-                              children: [
-                                _buildStatusChip(
-                                  label: 'Semua',
-                                  value: 'Semua Status',
-                                  selected: temporaryStatus,
-                                  color: BarangStyle.primary,
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      temporaryStatus = value;
-                                    });
-                                  },
-                                ),
-                                _buildStatusChip(
-                                  label: 'Ready',
-                                  value: 'READY',
-                                  selected: temporaryStatus,
-                                  color: const Color(0xFF059669),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      temporaryStatus = value;
-                                    });
-                                  },
-                                ),
-                                _buildStatusChip(
-                                  label: 'Dipinjam',
-                                  value: 'DIPINJAM',
-                                  selected: temporaryStatus,
-                                  color: const Color(0xFFD97706),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      temporaryStatus = value;
-                                    });
-                                  },
-                                ),
-                                _buildStatusChip(
-                                  label: 'Maintenance',
-                                  value: 'MAINTENANCE',
-                                  selected: temporaryStatus,
-                                  color: const Color(0xFFDC2626),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      temporaryStatus = value;
-                                    });
-                                  },
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 27),
-
-                            _buildSectionHeading(
-                              icon: Icons.location_on_outlined,
+                            const SizedBox(height: 22),
+                            _buildDropdown(
                               title: 'Ruangan',
-                              subtitle: 'Pilih lokasi laboratorium barang',
+                              subtitle: 'Lokasi laboratorium penyimpanan',
+                              icon: Icons.location_on_outlined,
+                              value: temporaryRoom,
+                              options: controller.roomFilters,
+                              onChanged: (value) {
+                                setModalState(() => temporaryRoom = value);
+                              },
                             ),
-                            const SizedBox(height: 13),
-
-                            Container(
-                              decoration: BoxDecoration(
-                                color: _surface,
-                                borderRadius: BorderRadius.circular(13),
-                                border: Border.all(color: _border),
-                              ),
-                              child: Column(
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      setModalState(() {
-                                        roomExpanded = !roomExpanded;
-                                      });
-                                    },
-                                    borderRadius: BorderRadius.circular(13),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 13,
-                                        vertical: 14,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.location_on_outlined,
-                                            size: 18,
-                                            color: BarangStyle.primary,
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  temporaryRoom,
-                                                  style: const TextStyle(
-                                                    fontFamily:
-                                                        'Plus Jakarta Sans',
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: _textPrimary,
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 3),
-                                                Text(
-                                                  roomExpanded
-                                                      ? 'Pilih salah satu ruangan'
-                                                      : 'Ketuk untuk melihat daftar ruangan',
-                                                  style: const TextStyle(
-                                                    fontFamily:
-                                                        'Plus Jakarta Sans',
-                                                    fontSize: 9,
-                                                    color: _textSecondary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          AnimatedRotation(
-                                            turns: roomExpanded ? 0.5 : 0,
-                                            duration: const Duration(
-                                              milliseconds: 200,
-                                            ),
-                                            child: const Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              size: 22,
-                                              color: _textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  AnimatedCrossFade(
-                                    firstChild: const SizedBox(
-                                      width: double.infinity,
-                                    ),
-                                    secondChild: Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        10,
-                                        0,
-                                        10,
-                                        10,
-                                      ),
-                                      child: Column(
-                                        children: controller.roomFilters.map((
-                                          room,
-                                        ) {
-                                          final selected =
-                                              temporaryRoom == room;
-
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 5,
-                                            ),
-                                            child: _buildRoomChip(
-                                              label: room,
-                                              selected: selected,
-                                              onTap: () {
-                                                setModalState(() {
-                                                  temporaryRoom = room;
-                                                  roomExpanded = false;
-                                                });
-                                              },
-                                            ),
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ),
-                                    crossFadeState: roomExpanded
-                                        ? CrossFadeState.showSecond
-                                        : CrossFadeState.showFirst,
-                                    duration: const Duration(milliseconds: 200),
-                                  ),
-                                ],
-                              ),
+                            const SizedBox(height: 20),
+                            _buildDropdown(
+                              title: 'Lemari',
+                              subtitle: 'Lokasi lemari penyimpanan',
+                              icon: Icons.inventory_2_outlined,
+                              value: temporaryCabinet,
+                              options: controller.cabinetFilters,
+                              onChanged: (value) {
+                                setModalState(() => temporaryCabinet = value);
+                              },
+                            ),
+                            const SizedBox(height: 20),
+                            _buildDropdown(
+                              title: 'Merek',
+                              subtitle: 'Pilih produsen peralatan',
+                              icon: Icons.business_outlined,
+                              value: temporaryBrand,
+                              options: controller.brandFilters,
+                              onChanged: (value) {
+                                setModalState(() => temporaryBrand = value);
+                              },
+                            ),
+                            const SizedBox(height: 20),
+                            _buildDropdown(
+                              title: 'Jenis / Nama Alat',
+                              subtitle: 'Pilih kelompok peralatan',
+                              icon: Icons.category_outlined,
+                              value: temporaryItemName,
+                              options: controller.itemNameFilters,
+                              onChanged: (value) {
+                                setModalState(() => temporaryItemName = value);
+                              },
                             ),
                           ],
                         ),
                       ),
                     ),
 
-                    // FOOTER BUTTONS
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
                       decoration: const BoxDecoration(
@@ -323,8 +195,12 @@ class SearchAndFilters extends GetView<BarangController> {
                             child: OutlinedButton(
                               onPressed: () {
                                 setModalState(() {
-                                  temporaryRoom = 'Semua Ruangan';
-                                  temporaryStatus = 'Semua Status';
+                                  temporaryStatus = controller.allStatusLabel;
+                                  temporaryRoom = controller.allRoomLabel;
+                                  temporaryCabinet = controller.allCabinetLabel;
+                                  temporaryBrand = controller.allBrandLabel;
+                                  temporaryItemName =
+                                      controller.allItemNameLabel;
                                 });
                               },
                               style: OutlinedButton.styleFrom(
@@ -352,8 +228,13 @@ class SearchAndFilters extends GetView<BarangController> {
                             flex: 2,
                             child: ElevatedButton(
                               onPressed: () {
-                                controller.changeRoomFilter(temporaryRoom);
                                 controller.changeStatusFilter(temporaryStatus);
+                                controller.applyAdvancedFilters(
+                                  room: temporaryRoom,
+                                  cabinet: temporaryCabinet,
+                                  brand: temporaryBrand,
+                                  itemName: temporaryItemName,
+                                );
                                 Navigator.pop(context);
                               },
                               style: ElevatedButton.styleFrom(
@@ -368,7 +249,7 @@ class SearchAndFilters extends GetView<BarangController> {
                                 ),
                               ),
                               child: const Text(
-                                'Terapkan Filter',
+                                'Tampilkan Hasil',
                                 style: TextStyle(
                                   fontFamily: 'Plus Jakarta Sans',
                                   fontSize: 12,
@@ -390,94 +271,139 @@ class SearchAndFilters extends GetView<BarangController> {
     );
   }
 
-  // =========================================================
-  // SECTION HEADING
-  // =========================================================
-
-  Widget _buildSectionHeading({
-    required IconData icon,
+  Widget _buildDropdown({
     required String title,
     required String subtitle,
+    required IconData icon,
+    required String value,
+    required List<String> options,
+    required ValueChanged<String> onChanged,
   }) {
-    return Row(
+    final safeValue = options.contains(value) ? value : options.first;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: BarangStyle.primary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: _textPrimary,
-                ),
+        Row(
+          children: [
+            Icon(icon, size: 18, color: BarangStyle.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: _textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 10,
+                      color: _textSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 10,
-                  color: _textSecondary,
-                ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        DropdownButtonFormField<String>(
+          initialValue: safeValue,
+          isExpanded: true,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: _surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 12,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: _border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: BarangStyle.primary,
+                width: 1.4,
               ),
-            ],
+            ),
           ),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: _textSecondary,
+          ),
+          style: const TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: _textPrimary,
+          ),
+          items: options.map((option) {
+            return DropdownMenuItem<String>(
+              value: option,
+              child: Text(option, overflow: TextOverflow.ellipsis),
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) onChanged(value);
+          },
         ),
       ],
     );
   }
 
-  // =========================================================
-  // STATUS CHIP
-  // =========================================================
-
   Widget _buildStatusChip({
     required String label,
     required String value,
     required String selected,
-    required Color color,
     required ValueChanged<String> onTap,
   }) {
     final isSelected = selected == value;
+    final color = _statusColor(value);
 
     return InkWell(
       onTap: () => onTap(value),
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.10) : _surface,
+          color: isSelected ? color.withValues(alpha: 0.10) : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected ? color : _border,
-            width: isSelected ? 1.4 : 1,
+            width: isSelected ? 1.3 : 1,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isSelected) ...[
-              Icon(Icons.check_circle, size: 14, color: color),
-              const SizedBox(width: 6),
+              Icon(Icons.check_circle, size: 13, color: color),
+              const SizedBox(width: 5),
             ] else ...[
               Container(
                 width: 7,
                 height: 7,
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected ? color : _textSecondary,
               ),
@@ -488,171 +414,179 @@ class SearchAndFilters extends GetView<BarangController> {
     );
   }
 
-  // =========================================================
-  // ROOM CHIP
-  // =========================================================
-
-  Widget _buildRoomChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
+  Widget _buildStatusFilter({
+    required String selected,
+    required ValueChanged<String> onChanged,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE0F2F1) : _surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? BarangStyle.primary : _border,
-            width: selected ? 1.3 : 1,
-          ),
-        ),
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Icon(
-              Icons.location_on_outlined,
-              size: 16,
-              color: selected ? BarangStyle.primary : _textSecondary,
+            const Icon(
+              Icons.tune_rounded,
+              size: 18,
+              color: BarangStyle.primary,
             ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  color: selected ? BarangStyle.primary : _textPrimary,
-                ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Status Barang',
+                    style: TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: _textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'Pilih kondisi atau status peminjaman alat',
+                    style: TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 10,
+                      color: _textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
-            if (selected)
-              const Icon(
-                Icons.check_circle_rounded,
-                size: 17,
-                color: BarangStyle.primary,
-              ),
           ],
         ),
-      ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: controller.statusFilters.map((option) {
+            return _buildStatusChip(
+              label: option['label']!,
+              value: option['value']!,
+              selected: selected,
+              onTap: onChanged,
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
-
-  // =========================================================
-  // SEARCH FIELD
-  // =========================================================
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.search_rounded,
-            size: 20,
-            color: BarangStyle.searchHintColor,
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: TextField(
-              controller: controller.searchController,
-              onChanged: controller.searchBarang,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 12,
-                color: _textPrimary,
-              ),
-              decoration: const InputDecoration(
-                hintText: 'Cari alat, kode barang, merek, atau lokasi',
-                hintStyle: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 11,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _border),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x08000000),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.search_rounded,
+                  size: 20,
                   color: BarangStyle.searchHintColor,
                 ),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 11),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(width: 1, height: 25, color: _border),
-          const SizedBox(width: 10),
-
-          Obx(() {
-            final activeCount =
-                (controller.selectedRoom.value != 'Semua Ruangan' ? 1 : 0) +
-                (controller.selectedStatus.value != 'Semua Status' ? 1 : 0);
-
-            return InkWell(
-              onTap: () => _showFilter(context),
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: activeCount > 0 ? const Color(0xFFE0F2F1) : _surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: activeCount > 0 ? const Color(0xFF99D5CE) : _border,
+                const SizedBox(width: 9),
+                Expanded(
+                  child: TextField(
+                    controller: controller.searchController,
+                    onChanged: controller.searchBarang,
+                    style: const TextStyle(
+                      fontFamily: 'Plus Jakarta Sans',
+                      fontSize: 12,
+                      color: _textPrimary,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Cari nama, kode, merek, atau lokasi alat',
+                      hintStyle: TextStyle(
+                        fontFamily: 'Plus Jakarta Sans',
+                        fontSize: 10,
+                        color: BarangStyle.searchHintColor,
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 11),
+                    ),
                   ),
                 ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(
-                      Icons.tune_rounded,
-                      size: 19,
-                      color: activeCount > 0
-                          ? BarangStyle.primary
-                          : _textSecondary,
-                    ),
-                    if (activeCount > 0)
-                      Positioned(
-                        top: -13,
-                        right: -13,
-                        child: Container(
-                          width: 17,
-                          height: 17,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: BarangStyle.primary,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            '$activeCount',
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
+                const SizedBox(width: 8),
+                Container(width: 1, height: 25, color: _border),
+                const SizedBox(width: 10),
+                Obx(() {
+                  final activeCount = controller.activeFilterCount;
+
+                  return InkWell(
+                    onTap: () => _showFilter(context),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: activeCount > 0
+                            ? const Color(0xFFE0F2F1)
+                            : _surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: activeCount > 0
+                              ? const Color(0xFF99D5CE)
+                              : _border,
                         ),
                       ),
-                  ],
-                ),
-              ),
-            );
-          }),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Icon(
+                            Icons.tune_rounded,
+                            size: 19,
+                            color: activeCount > 0
+                                ? BarangStyle.primary
+                                : _textSecondary,
+                          ),
+                          if (activeCount > 0)
+                            Positioned(
+                              top: -13,
+                              right: -13,
+                              child: Container(
+                                width: 17,
+                                height: 17,
+                                alignment: Alignment.center,
+                                decoration: const BoxDecoration(
+                                  color: BarangStyle.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '$activeCount',
+                                  style: const TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
         ],
       ),
     );

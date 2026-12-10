@@ -12,15 +12,10 @@ class PeminjamHeader extends StatelessWidget {
       height: 60,
       decoration: const BoxDecoration(
         color: PeminjamStyle.primary,
-        borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(32),
-        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       child: const Center(
-        child: Text(
-          'Data Peminjaman',
-          style: PeminjamStyle.headerTitle,
-        ),
+        child: Text('Data Peminjaman', style: PeminjamStyle.headerTitle),
       ),
     );
   }

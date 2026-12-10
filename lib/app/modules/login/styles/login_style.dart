@@ -25,9 +25,7 @@ class LoginStyle {
   static const double buttonHeight = 58;
 
   // Sudut komponen
-  static const BorderRadius cardRadius = BorderRadius.all(
-    Radius.circular(28),
-  );
+  static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(28));
 
   static const BorderRadius buttonRadius = BorderRadius.all(
     Radius.circular(30),
@@ -37,9 +35,6 @@ class LoginStyle {
   static const LinearGradient headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF287A74),
-      Color(0xFF1D625D),
-    ],
+    colors: [Color(0xFF287A74), Color(0xFF1D625D)],
   );
 }

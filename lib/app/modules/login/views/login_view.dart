@@ -18,9 +18,7 @@ class LoginView extends GetView<LoginController> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Stack(
                   children: [
                     // Dekorasi kiri atas

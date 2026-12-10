@@ -23,9 +23,7 @@ class HomeView extends GetView<HomeController> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           // HEADER: PROFIL DAN SELAMAT DATANG
-          const SliverToBoxAdapter(
-            child: HomeHeader(),
-          ),
+          const SliverToBoxAdapter(child: HomeHeader()),
 
           // RINGKASAN INVENTARIS
           SliverPadding(
@@ -62,11 +60,11 @@ class HomeView extends GetView<HomeController> {
 
                 const SizedBox(height: 12),
 
-               RecentBorrowingActivity(
-  onViewAll: () {
-    Get.toNamed(Routes.dataPeminjam);
-  },
-),
+                RecentBorrowingActivity(
+                  onViewAll: () {
+                    Get.toNamed(Routes.dataPeminjam);
+                  },
+                ),
 
                 const SizedBox(height: 20),
               ]),

@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 class PeminjamItemDetail extends StatelessWidget {
   final Map<String, dynamic> item;
 
-  const PeminjamItemDetail({
-    super.key,
-    required this.item,
-  });
+  const PeminjamItemDetail({super.key, required this.item});
 
   String get _jenis => item['jenis']?.toString() ?? 'aktif';
 
@@ -163,11 +160,7 @@ class PeminjamItemDetail extends StatelessWidget {
                   color: _iconBackground,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(
-                  _itemIcon,
-                  size: 14,
-                  color: _codeColor,
-                ),
+                child: Icon(_itemIcon, size: 14, color: _codeColor),
               ),
               const SizedBox(width: 8),
 
@@ -249,10 +242,7 @@ class PeminjamItemDetail extends StatelessWidget {
 
   Widget _buildStatus() {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 6,
-        vertical: 2,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: _statusBackground,
         border: Border.all(color: _statusBorder),
@@ -274,10 +264,7 @@ class PeminjamItemDetail extends StatelessWidget {
           ],
 
           if (_jenis == 'terlambat') ...[
-            const Text(
-              '⚠️',
-              style: TextStyle(fontSize: 9),
-            ),
+            const Text('⚠️', style: TextStyle(fontSize: 9)),
             const SizedBox(width: 4),
           ],
 

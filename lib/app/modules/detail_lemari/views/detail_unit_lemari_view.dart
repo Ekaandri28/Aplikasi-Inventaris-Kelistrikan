@@ -42,9 +42,11 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
         ? units.first['spesifikasi'] as List? ?? []
         : [];
 
-    final ready = units.where((u) => u['status'] == 'Ready').length;
-    final borrowed = units.where((u) => u['status'] == 'Dipinjam').length;
-    final maintenance = units.where((u) => u['status'] == 'Maintenance').length;
+    // Jumlah unit menggunakan nilai yang sudah disediakan data item.
+    final total = item['total'] as int? ?? units.length;
+    final ready = item['ready'] as int? ?? 0;
+    final borrowed = item['dipinjam'] as int? ?? 0;
+    final maintenance = item['maintenance'] as int? ?? 0;
 
     return Scaffold(
       backgroundColor: DetailLemariStyle.background,
@@ -56,7 +58,7 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
             const SizedBox(height: 15),
             _buildProductCard(
               item,
-              units.length,
+              total,
               ready,
               borrowed,
               maintenance,
@@ -92,6 +94,8 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
     final nama = cabinet['namaLemari']?.toString() ?? 'Lemari';
     final lokasi = cabinet['lokasiRak']?.toString() ?? '-';
     final kode = cabinet['kodeLemari']?.toString() ?? '-';
+    final deskripsi = cabinet['deskripsi']?.toString() ?? '-';
+    final ruangan = cabinet['namaRuangan']?.toString() ?? '-';
 
     return Container(
       padding: const EdgeInsets.all(13),
@@ -152,7 +156,7 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  'Kompartemen Alat Ukur Presisi',
+                  '$deskripsi • $ruangan',
                   style: DetailLemariStyle.itemDescription,
                 ),
               ],
@@ -221,7 +225,7 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
                       ),
                       decoration: DetailLemariStyle.totalUnitDecoration,
                       child: Text(
-                        item['kodeKelompok']?.toString() ?? '-',
+                        item['kodeBarang']?.toString() ?? '-',
                         style: const TextStyle(
                           color: DetailLemariStyle.primary,
                           fontSize: 9,
@@ -328,7 +332,7 @@ class _DetailUnitLemariViewState extends State<DetailUnitLemariView> {
             children: [
               Expanded(
                 child: Text(
-                  unit['equipmentCode']?.toString() ?? '-',
+                  unit['idEquipment']?.toString() ?? '-',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

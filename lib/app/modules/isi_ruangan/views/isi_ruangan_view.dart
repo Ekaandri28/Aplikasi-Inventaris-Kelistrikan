@@ -5,6 +5,7 @@ import '../../../routes/app_pages.dart';
 import '../../home/widgets/bottom_navigation.dart';
 import '../controllers/isi_ruangan_controller.dart';
 import '../styles/isi_ruangan_style.dart';
+import '../../ruangan/styles/ruangan_style.dart';
 import '../widgets/status_donut_chart.dart';
 
 class IsiRuanganView extends GetView<IsiRuanganController> {
@@ -240,12 +241,10 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
   // RINGKASAN STATUS INSTRUMEN
 
   Widget _buildSummaryCard() {
-    // Data contoh sementara mengikuti desain Figma.
-    // Nantinya angka ini akan diambil dari Google Sheets.
-    const int total = 107;
-    const int siapPakai = 98;
-    const int dipinjam = 7;
-    const int perawatan = 2;
+    final total = controller.totalCabinetItems;
+    final ready = controller.totalAvailable;
+    final dipinjam = controller.totalBorrowed;
+    final maintenance = controller.totalMaintenance;
 
     double percentage(int value) {
       return total == 0 ? 0 : value / total * 100;
@@ -261,7 +260,6 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // JUDUL DAN JUMLAH LEMARI
           Row(
             children: [
               const Icon(
@@ -283,10 +281,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
-          // KARTU GRAFIK DAN LEGENDA
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
@@ -306,55 +301,48 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
               children: [
                 Row(
                   children: [
-                    // GRAFIK LINGKARAN
                     Expanded(
                       flex: 5,
                       child: Center(
                         child: StatusDonutChart(
                           total: total,
-                          siapPakai: siapPakai,
+                          ready: ready,
                           dipinjam: dipinjam,
-                          perawatan: perawatan,
+                          maintenance: maintenance,
                         ),
                       ),
                     ),
-
                     const SizedBox(width: 8),
-
-                    // LEGENDA STATUS
                     Expanded(
                       flex: 6,
                       child: Column(
                         children: [
                           _buildChartLegend(
-                            'Siap Pakai',
-                            siapPakai,
-                            percentage(siapPakai),
-                            const Color(0xFF10B981),
+                            'Ready',
+                            ready,
+                            percentage(ready),
+                            RuanganStyle.greenText,
                           ),
                           const Divider(height: 14, color: Color(0xFFF1F5F9)),
                           _buildChartLegend(
                             'Dipinjam',
                             dipinjam,
                             percentage(dipinjam),
-                            const Color(0xFFF59E0B),
+                            RuanganStyle.orangeText,
                           ),
                           const Divider(height: 14, color: Color(0xFFF1F5F9)),
                           _buildChartLegend(
-                            'Perawatan',
-                            perawatan,
-                            percentage(perawatan),
-                            const Color(0xFFF43F5E),
+                            'Maintenance',
+                            maintenance,
+                            percentage(maintenance),
+                            RuanganStyle.redText,
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
-                // KONDISI OPERASIONAL
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
@@ -362,23 +350,23 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
+                    color: RuanganStyle.greenBackground,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF6EE7B7)),
+                    border: Border.all(color: RuanganStyle.greenBorder),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.verified_outlined,
-                        color: Color(0xFF059669),
+                        color: RuanganStyle.greenText,
                         size: 19,
                       ),
                       const SizedBox(width: 9),
                       const Expanded(
                         child: Text(
-                          'Kondisi Siap Operasional',
+                          'Unit Berstatus Ready',
                           style: TextStyle(
-                            color: Color(0xFF065F46),
+                            color: RuanganStyle.greenText,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Plus Jakarta Sans',
@@ -386,11 +374,11 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                         ),
                       ),
                       Text(
-                        '$siapPakai / $total Unit\n'
-                        '(${percentage(siapPakai).toStringAsFixed(1)}%)',
+                        '$ready / $total Unit\\n'
+                        '(${percentage(ready).toStringAsFixed(1)}%)',
                         textAlign: TextAlign.right,
                         style: const TextStyle(
-                          color: Color(0xFF059669),
+                          color: RuanganStyle.greenText,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           fontFamily: 'Plus Jakarta Sans',
@@ -406,6 +394,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
       ),
     );
   }
+
   // SEARCH DAN FILTER
 
   Widget _buildSearch() {
@@ -568,7 +557,14 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
   // FILTER STATUS LEMARI
 
   int get _draftFilterCount {
-    return controller.draftStatus.value == 'Semua Status' ? 0 : 1;
+    var count = 0;
+
+    if (controller.draftStatus.value != 'Semua Status') count++;
+    if (controller.draftCabinet.value != 'Semua Lemari') count++;
+    if (controller.draftLocationInRoom.value != 'Semua Lokasi') count++;
+    if (controller.draftAvailability.value != 'Semua Ketersediaan') count++;
+
+    return count;
   }
 
   Widget _filterSectionHeading(IconData icon, String title, String subtitle) {
@@ -614,56 +610,58 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
     required RxString selected,
   }) {
     return Obx(
-      () => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: options.map((option) {
-          final active = selected.value == option;
-
-          return InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: () => selected.value = option,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-              decoration: BoxDecoration(
-                color: active
-                    ? IsiRuanganStyle.primary.withValues(alpha: 0.10)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: active
-                      ? IsiRuanganStyle.primary
-                      : IsiRuanganStyle.border,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    active ? Icons.check_circle_rounded : Icons.circle_outlined,
-                    size: 14,
-                    color: active
-                        ? IsiRuanganStyle.primary
-                        : IsiRuanganStyle.subtitle,
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    option,
-                    style: TextStyle(
-                      color: active
-                          ? IsiRuanganStyle.primary
-                          : IsiRuanganStyle.title,
-                      fontSize: 10,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                      fontFamily: 'Plus Jakarta Sans',
-                    ),
-                  ),
-                ],
-              ),
+      () => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: IsiRuanganStyle.border),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: options.contains(selected.value)
+                ? selected.value
+                : options.first,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: IsiRuanganStyle.primary,
+              size: 23,
             ),
-          );
-        }).toList(),
+            borderRadius: BorderRadius.circular(12),
+            dropdownColor: Colors.white,
+            style: const TextStyle(
+              color: IsiRuanganStyle.title,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              fontFamily: 'Plus Jakarta Sans',
+            ),
+            items: options.map((option) {
+              final active = selected.value == option;
+
+              return DropdownMenuItem<String>(
+                value: option,
+                child: Row(
+                  children: [
+                    Expanded(child: Text(option)),
+                    if (active)
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: IsiRuanganStyle.primary,
+                        size: 17,
+                      ),
+                  ],
+                ),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                selected.value = value;
+              }
+            },
+          ),
+        ),
       ),
     );
   }
@@ -723,7 +721,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     const Text(
-                                      'Filter Status Lemari',
+                                      'Filter Isi Ruangan',
                                       style: TextStyle(
                                         color: IsiRuanganStyle.title,
                                         fontSize: 16,
@@ -735,8 +733,8 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                                     Obx(
                                       () => Text(
                                         _draftFilterCount > 0
-                                            ? 'Status ${controller.draftStatus.value} dipilih'
-                                            : 'Tampilkan lemari berdasarkan status alat',
+                                            ? '$_draftFilterCount kriteria filter dipilih'
+                                            : 'Atur pencarian lemari dan unit alat',
                                         style: const TextStyle(
                                           color: IsiRuanganStyle.subtitle,
                                           fontSize: 11,
@@ -767,14 +765,54 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // FILTER STATUS UNIT
                             _filterSectionHeading(
                               Icons.inventory_2_outlined,
-                              'Status Lemari',
+                              'Status Unit',
                               'Pilih status alat yang ingin ditampilkan.',
                             ),
                             _filterOptions(
                               options: IsiRuanganController.statusOptions,
                               selected: controller.draftStatus,
+                            ),
+
+                            const SizedBox(height: 22),
+
+                            // FILTER LEMARI
+                            _filterSectionHeading(
+                              Icons.inventory_2_rounded,
+                              'Nama Lemari',
+                              'Pilih lemari penyimpanan tertentu.',
+                            ),
+                            _filterOptions(
+                              options: controller.cabinetOptions,
+                              selected: controller.draftCabinet,
+                            ),
+
+                            const SizedBox(height: 22),
+
+                            // FILTER LOKASI DALAM RUANGAN
+                            _filterSectionHeading(
+                              Icons.location_on_outlined,
+                              'Lokasi dalam Ruangan',
+                              'Pilih lokasi penyimpanan alat.',
+                            ),
+                            _filterOptions(
+                              options: controller.locationOptions,
+                              selected: controller.draftLocationInRoom,
+                            ),
+
+                            const SizedBox(height: 22),
+
+                            // FILTER KETERSEDIAAN
+                            _filterSectionHeading(
+                              Icons.check_circle_outline_rounded,
+                              'Ketersediaan Lemari',
+                              'Pilih berdasarkan persentase unit Ready.',
+                            ),
+                            _filterOptions(
+                              options: IsiRuanganController.availabilityOptions,
+                              selected: controller.draftAvailability,
                             ),
                           ],
                         ),
@@ -893,27 +931,31 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
 
     final percentage = total == 0 ? 0.0 : available / total;
 
-    final status = cabinet['status'].toString();
+    // Status ketersediaan mengikuti aturan halaman Ruangan.
+    final int availabilityPercent = total == 0
+        ? 0
+        : (available / total * 100).round();
 
+    final String availabilityLabel;
     final Color statusColor;
     final Color statusBackground;
-    final IconData statusIcon;
+    final Color statusBorder;
 
-    switch (status) {
-      case 'Perawatan':
-        statusColor = IsiRuanganStyle.red;
-        statusBackground = IsiRuanganStyle.redBackground;
-        statusIcon = Icons.build_circle_outlined;
-        break;
-      case 'Dipinjam':
-        statusColor = IsiRuanganStyle.yellow;
-        statusBackground = IsiRuanganStyle.yellowBackground;
-        statusIcon = Icons.access_time;
-        break;
-      default:
-        statusColor = IsiRuanganStyle.green;
-        statusBackground = IsiRuanganStyle.greenBackground;
-        statusIcon = Icons.check_circle_outline;
+    if (availabilityPercent == 100) {
+      availabilityLabel = 'Lengkap';
+      statusColor = RuanganStyle.greenText;
+      statusBackground = RuanganStyle.greenBackground;
+      statusBorder = RuanganStyle.greenBorder;
+    } else if (availabilityPercent >= 70) {
+      availabilityLabel = 'Hampir Lengkap';
+      statusColor = RuanganStyle.orangeText;
+      statusBackground = RuanganStyle.orangeBackground;
+      statusBorder = RuanganStyle.orangeBorder;
+    } else {
+      availabilityLabel = 'Ketersediaan Rendah';
+      statusColor = RuanganStyle.redText;
+      statusBackground = RuanganStyle.redBackground;
+      statusBorder = RuanganStyle.redBorder;
     }
 
     return Container(
@@ -935,7 +977,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                   border: Border.all(color: const Color(0xFFBFDBFE)),
                 ),
                 child: Text(
-                  'L${cabinet['kodeLemari'].toString().split('-').last}',
+                  'L',
                   style: const TextStyle(
                     color: IsiRuanganStyle.blueDark,
                     fontSize: 9,
@@ -949,7 +991,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      cabinet['kodeLemari'].toString(),
+                      'PENYIMPANAN',
                       style: const TextStyle(
                         color: IsiRuanganStyle.blueDark,
                         fontSize: 9,
@@ -971,22 +1013,17 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusBackground,
+                  border: Border.all(color: statusBorder),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, size: 10, color: statusColor),
-                    const SizedBox(width: 3),
-                    Text(
-                      status,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontSize: 8,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  availabilityLabel,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 8,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Plus Jakarta Sans',
+                  ),
                 ),
               ),
             ],
@@ -1002,7 +1039,7 @@ class IsiRuanganView extends GetView<IsiRuanganController> {
               const SizedBox(width: 3),
               Expanded(
                 child: Text(
-                  cabinet['lokasiRak'].toString(),
+                  cabinet['location_in_room'].toString(),
                   style: IsiRuanganStyle.smallLabel,
                 ),
               ),

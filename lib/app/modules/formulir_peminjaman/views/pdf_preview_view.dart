@@ -16,13 +16,12 @@ class PdfPreviewView extends StatelessWidget {
 
     final Uint8List? pdfBytes =
         arguments is Map && arguments['bytes'] is Uint8List
-            ? arguments['bytes'] as Uint8List
-            : null;
+        ? arguments['bytes'] as Uint8List
+        : null;
 
-    final String filename =
-        arguments is Map && arguments['filename'] is String
-            ? arguments['filename'] as String
-            : 'Surat_Peminjaman.pdf';
+    final String filename = arguments is Map && arguments['filename'] is String
+        ? arguments['filename'] as String
+        : 'Surat_Peminjaman.pdf';
 
     return Scaffold(
       backgroundColor: background,

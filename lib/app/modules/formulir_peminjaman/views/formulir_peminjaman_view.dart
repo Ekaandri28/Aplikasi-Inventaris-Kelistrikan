@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:signature/signature.dart';
 
-import '../controllers/formulir_peminjaman_controller.dart';
+import '../viewmodels/formulir_peminjaman_viewmodel.dart';
 import '../styles/formulir_peminjaman_style.dart';
+import '../services/formulir_peminjaman_picker_service.dart';
 
-class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
+class FormulirPeminjamanView extends GetView<FormulirPeminjamanViewModel> {
   const FormulirPeminjamanView({super.key});
 
   @override
@@ -327,47 +328,21 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
       children: List.generate(controller.daftarBarang.length, (index) {
         final barang = controller.daftarBarang[index];
 
-        final nama = controller.teks(
-          barang['namaBarang'] ?? barang['nama'],
-          'Barang tanpa nama',
-        );
+        final nama = controller.namaBarang(barang);
 
-        final kode = controller.teks(barang['kodeBarang'] ?? barang['sku']);
-
-        final status = controller.teks(barang['status'], 'READY');
-
-        final lemari = controller.teks(barang['lemari'], '');
-        final rak = controller.teks(barang['rak'], '');
-
-        final lokasi = controller.teks(
-          barang['lokasi'],
-          [if (lemari.isNotEmpty) lemari, if (rak.isNotEmpty) rak].join(' / '),
-        );
+        final kode = controller.kodeBarang(barang);
 
         return Padding(
           padding: EdgeInsets.only(
             bottom: index == controller.daftarBarang.length - 1 ? 0 : 10,
           ),
-          child: _buildItemBarang(
-            nama: nama,
-            kode: kode,
-            status: status,
-            lokasi: lokasi,
-          ),
+          child: _buildItemBarang(nama: nama, kode: kode),
         );
       }),
     );
   }
 
-  Widget _buildItemBarang({
-    required String nama,
-    required String kode,
-    required String status,
-    required String lokasi,
-  }) {
-    final siapPakai =
-        status.toUpperCase() == 'READY' || status.toUpperCase() == 'TERSEDIA';
-
+  Widget _buildItemBarang({required String nama, required String kode}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -396,52 +371,6 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                 Text(nama, style: FormulirPeminjamanStyle.itemName),
                 const SizedBox(height: 4),
                 Text('SKU: $kode', style: FormulirPeminjamanStyle.itemCode),
-                const SizedBox(height: 7),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 5,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: siapPakai
-                            ? const Color(0xFFE0F7EF)
-                            : const Color(0xFFFFF1D6),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        siapPakai ? 'Siap Pakai' : status,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: siapPakai
-                              ? const Color(0xFF087A55)
-                              : FormulirPeminjamanStyle.orangeText,
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          size: 11,
-                          color: FormulirPeminjamanStyle.textMuted,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          lokasi,
-                          style: FormulirPeminjamanStyle.itemLocation,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
@@ -470,7 +399,19 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                     value: controller.formatTanggal(
                       controller.tanggalMulai.value,
                     ),
-                    onTap: () => controller.pilihTanggalMulai(context),
+                    onTap: () async {
+                      final hasil =
+                          await FormulirPeminjamanPickerService.pilihTanggal(
+                            context: context,
+                            initialDate: controller.tanggalMulai.value,
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(
+                              const Duration(days: 365),
+                            ),
+                            helpText: 'Pilih Tanggal Mulai',
+                          );
+                      controller.perbaruiTanggalMulai(hasil);
+                    },
                   ),
                 ),
               ),
@@ -480,7 +421,15 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                   () => _dateTimeField(
                     icon: Icons.access_time_rounded,
                     value: controller.formatWaktu(controller.waktuMulai.value),
-                    onTap: () => controller.pilihWaktuMulai(context),
+                    onTap: () async {
+                      final hasil =
+                          await FormulirPeminjamanPickerService.pilihWaktu(
+                            context: context,
+                            initialTime: controller.waktuMulai.value,
+                            helpText: 'Pilih Waktu Mulai',
+                          );
+                      controller.perbaruiWaktuMulai(hasil);
+                    },
                   ),
                 ),
               ),
@@ -507,7 +456,18 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                     value: controller.formatTanggal(
                       controller.tanggalKembali.value,
                     ),
-                    onTap: () => controller.pilihTanggalKembali(context),
+                    onTap: () async {
+                      final mulai = controller.tanggalMulai.value;
+                      final hasil =
+                          await FormulirPeminjamanPickerService.pilihTanggal(
+                            context: context,
+                            initialDate: controller.tanggalKembali.value,
+                            firstDate: mulai,
+                            lastDate: mulai.add(const Duration(days: 30)),
+                            helpText: 'Pilih Batas Pengembalian',
+                          );
+                      controller.perbaruiTanggalKembali(hasil);
+                    },
                   ),
                 ),
               ),
@@ -519,7 +479,15 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                     value: controller.formatWaktu(
                       controller.waktuKembali.value,
                     ),
-                    onTap: () => controller.pilihWaktuKembali(context),
+                    onTap: () async {
+                      final hasil =
+                          await FormulirPeminjamanPickerService.pilihWaktu(
+                            context: context,
+                            initialTime: controller.waktuKembali.value,
+                            helpText: 'Pilih Waktu Pengembalian',
+                          );
+                      controller.perbaruiWaktuKembali(hasil);
+                    },
                   ),
                 ),
               ),
@@ -583,7 +551,108 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildLabel('Rincian Tujuan / Agenda Praktikum'),
+          _buildLabel('Agenda Keperluan'),
+          const SizedBox(height: 8),
+          Obx(() {
+            final agendaTerpilih = controller.agendaKeperluan.value;
+
+            return PopupMenuButton<String>(
+              tooltip: 'Pilih agenda keperluan',
+              enabled: !controller.pengajuanBerhasil.value,
+              position: PopupMenuPosition.under,
+              offset: const Offset(0, 6),
+              color: Colors.white,
+              elevation: 8,
+              surfaceTintColor: Colors.white,
+              shadowColor: const Color(0x1A0F172A),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: FormulirPeminjamanStyle.border),
+              ),
+              onSelected: (value) {
+                controller.pilihAgendaKeperluan(value);
+              },
+              itemBuilder: (context) {
+                return controller.pilihanAgendaKeperluan.map((agenda) {
+                  final selected = agenda == agendaTerpilih;
+
+                  return PopupMenuItem<String>(
+                    value: agenda,
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? const Color(0xFFE0F2F1)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        agenda,
+                        style: FormulirPeminjamanStyle.inputText.copyWith(
+                          fontSize: 12,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: selected
+                              ? FormulirPeminjamanStyle.primary
+                              : FormulirPeminjamanStyle.textPrimary,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList();
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 13,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: FormulirPeminjamanStyle.border),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        agendaTerpilih ?? 'Pilih agenda keperluan',
+                        style: FormulirPeminjamanStyle.inputText.copyWith(
+                          fontSize: 12,
+                          fontWeight: agendaTerpilih == null
+                              ? FontWeight.w400
+                              : FontWeight.w600,
+                          color: agendaTerpilih == null
+                              ? FormulirPeminjamanStyle.textMuted
+                              : FormulirPeminjamanStyle.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      agendaTerpilih == null ? 'Pilih' : 'Ubah',
+                      style: FormulirPeminjamanStyle.caption.copyWith(
+                        color: FormulirPeminjamanStyle.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          const SizedBox(height: 16),
+          _buildLabel('Rincian Tujuan'),
           const SizedBox(height: 8),
           TextField(
             controller: controller.keperluanController,
@@ -739,7 +808,6 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
       icon: Icons.draw_outlined,
       child: Obx(() {
         final tersimpan = controller.tandaTanganTersimpan.value;
-        final png = controller.tandaTanganPng.value;
 
         return Container(
           width: double.infinity,
@@ -845,25 +913,11 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                       ),
                     ),
 
-                    // Canvas tanda tangan
-                    if (!tersimpan)
-                      Signature(
-                        controller: controller.signatureController,
-                        backgroundColor: Colors.transparent,
-                      ),
-
-                    // Hasil tanda tangan yang sudah disimpan
-                    if (tersimpan && png != null)
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Image.memory(
-                            png,
-                            fit: BoxFit.contain,
-                            gaplessPlayback: true,
-                          ),
-                        ),
-                      ),
+                    // Canvas tetap aktif; hasil PNG disimpan di controller.
+                    Signature(
+                      controller: controller.signatureController,
+                      backgroundColor: Colors.transparent,
+                    ),
 
                     // ID tanda tangan
                     Positioned(
@@ -891,7 +945,7 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                     ),
 
                     // Hint sebelum tanda tangan
-                    if (!tersimpan && controller.signatureController.isEmpty)
+                    if (!tersimpan && controller.tandaTanganKosong)
                       const Center(
                         child: IgnorePointer(
                           child: Column(
@@ -980,87 +1034,6 @@ class FormulirPeminjamanView extends GetView<FormulirPeminjamanController> {
                     ),
                   ),
                 ],
-              ),
-
-              const SizedBox(height: 12),
-
-              // BUTTON SIMPAN TANDA TANGAN
-              if (!tersimpan)
-                SizedBox(
-                  width: double.infinity,
-                  height: 43,
-                  child: ElevatedButton.icon(
-                    onPressed: controller.simpanTandaTangan,
-                    icon: const Icon(Icons.save_rounded, size: 17),
-                    label: const Text(
-                      'Simpan Tanda Tangan',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: FormulirPeminjamanStyle.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-
-              if (tersimpan)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8F7EF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFBBE7D0)),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_rounded,
-                        color: Color(0xFF087A55),
-                        size: 16,
-                      ),
-                      SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          'Tanda tangan berhasil disimpan dan siap '
-                          'digunakan pada dokumen peminjaman.',
-                          style: TextStyle(
-                            color: Color(0xFF087A55),
-                            fontFamily: 'Inter',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              const SizedBox(height: 10),
-
-              // DISCLAIMER
-              const Text(
-                'Tanda tangan ini merupakan tanda tangan elektronik '
-                'simulasi untuk formulir peminjaman. Identitas pemohon '
-                'dan keabsahan tanda tangan belum diverifikasi secara resmi.',
-                style: TextStyle(
-                  color: Color(0xFF464555),
-                  fontFamily: 'Inter',
-                  fontSize: 10,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.justify,
               ),
             ],
           ),

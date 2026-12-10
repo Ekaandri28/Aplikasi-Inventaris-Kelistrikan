@@ -1,20 +1,21 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../ruangan/styles/ruangan_style.dart';
+
 class StatusDonutChart extends StatelessWidget {
   final int total;
-  final int siapPakai;
+  final int ready;
   final int dipinjam;
-  final int perawatan;
+  final int maintenance;
 
   const StatusDonutChart({
     super.key,
     required this.total,
-    required this.siapPakai,
+    required this.ready,
     required this.dipinjam,
-    required this.perawatan,
+    required this.maintenance,
   });
 
   @override
@@ -28,9 +29,9 @@ class StatusDonutChart extends StatelessWidget {
           CustomPaint(
             size: const Size(116, 116),
             painter: _DonutPainter(
-              siapPakai: siapPakai,
+              ready: ready,
               dipinjam: dipinjam,
-              perawatan: perawatan,
+              maintenance: maintenance,
               total: total,
             ),
           ),
@@ -66,15 +67,15 @@ class StatusDonutChart extends StatelessWidget {
 }
 
 class _DonutPainter extends CustomPainter {
-  final int siapPakai;
+  final int ready;
   final int dipinjam;
-  final int perawatan;
+  final int maintenance;
   final int total;
 
   _DonutPainter({
-    required this.siapPakai,
+    required this.ready,
     required this.dipinjam,
-    required this.perawatan,
+    required this.maintenance,
     required this.total,
   });
 
@@ -85,11 +86,7 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - strokeWidth) / 2;
-
-    final rect = Rect.fromCircle(
-      center: center,
-      radius: radius,
-    );
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
     final backgroundPaint = Paint()
       ..color = const Color(0xFFF1F5F9)
@@ -101,9 +98,9 @@ class _DonutPainter extends CustomPainter {
     if (total <= 0) return;
 
     final segments = [
-      (siapPakai, const Color(0xFF10B981)),
-      (dipinjam, const Color(0xFFF59E0B)),
-      (perawatan, const Color(0xFFF43F5E)),
+      (ready, RuanganStyle.greenText),
+      (dipinjam, RuanganStyle.orangeText),
+      (maintenance, RuanganStyle.redText),
     ];
 
     final paint = Paint()
@@ -124,14 +121,7 @@ class _DonutPainter extends CustomPainter {
       final adjustedSweep = math.max(0.0, sweepAngle - segmentGap);
 
       paint.color = color;
-
-      canvas.drawArc(
-        rect,
-        startAngle,
-        adjustedSweep,
-        false,
-        paint,
-      );
+      canvas.drawArc(rect, startAngle, adjustedSweep, false, paint);
 
       startAngle += sweepAngle;
     }
@@ -139,9 +129,9 @@ class _DonutPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DonutPainter oldDelegate) {
-    return oldDelegate.siapPakai != siapPakai ||
+    return oldDelegate.ready != ready ||
         oldDelegate.dipinjam != dipinjam ||
-        oldDelegate.perawatan != perawatan ||
+        oldDelegate.maintenance != maintenance ||
         oldDelegate.total != total;
   }
 }

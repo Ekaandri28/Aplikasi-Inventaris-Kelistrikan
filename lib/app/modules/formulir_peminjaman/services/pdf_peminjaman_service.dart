@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -46,6 +45,7 @@ class PdfPeminjamanService {
     required TimeOfDay waktuMulai,
     required DateTime tanggalKembali,
     required TimeOfDay waktuKembali,
+    required String agendaKeperluan,
     required String keperluan,
     required Uint8List tandaTanganPng,
     required DateTime waktuPengajuan,
@@ -53,6 +53,9 @@ class PdfPeminjamanService {
     final pdf = pw.Document();
 
     final signatureImage = pw.MemoryImage(tandaTanganPng);
+    final logoBytes = (await rootBundle.load('assets/images/logo1.png')).buffer
+        .asUint8List();
+    final logoImage = pw.MemoryImage(logoBytes);
 
     final primaryColor = PdfColor.fromHex('#0D9488');
     final darkColor = PdfColor.fromHex('#1E293B');
@@ -104,22 +107,11 @@ class PdfPeminjamanService {
             child: pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.center,
               children: [
-                pw.Container(
-                  width: 42,
-                  height: 42,
-                  decoration: pw.BoxDecoration(
-                    color: primaryColor,
-                    borderRadius: pw.BorderRadius.circular(8),
-                  ),
-                  alignment: pw.Alignment.center,
-                  child: pw.Text(
-                    'EL',
-                    style: pw.TextStyle(
-                      color: PdfColors.white,
-                      fontSize: 17,
-                      fontWeight: pw.FontWeight.bold,
-                    ),
-                  ),
+                pw.Image(
+                  logoImage,
+                  width: 48,
+                  height: 48,
+                  fit: pw.BoxFit.contain,
                 ),
                 pw.SizedBox(width: 12),
                 pw.Expanded(
@@ -147,28 +139,6 @@ class PdfPeminjamanService {
           ),
 
           pw.SizedBox(height: 22),
-
-          // LABEL SIMULASI
-          pw.Container(
-            width: double.infinity,
-            padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: pw.BoxDecoration(
-              color: PdfColor.fromHex('#FFF7ED'),
-              border: pw.Border.all(color: PdfColor.fromHex('#FED7AA')),
-              borderRadius: pw.BorderRadius.circular(5),
-            ),
-            child: pw.Text(
-              'DOKUMEN SIMULASI — BELUM MERUPAKAN SURAT RESMI',
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(
-                color: PdfColor.fromHex('#9A3412'),
-                fontSize: 8,
-                fontWeight: pw.FontWeight.bold,
-              ),
-            ),
-          ),
-
-          pw.SizedBox(height: 18),
 
           // JUDUL
           pw.Center(
@@ -256,6 +226,34 @@ class PdfPeminjamanService {
             ],
             borderColor,
             darkColor,
+          ),
+
+          pw.SizedBox(height: 18),
+
+          // AGENDA KEPERLUAN
+          pw.Text(
+            'AGENDA KEPERLUAN',
+            style: pw.TextStyle(
+              color: primaryColor,
+              fontSize: 10,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+
+          pw.SizedBox(height: 8),
+
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(12),
+            decoration: pw.BoxDecoration(
+              color: backgroundColor,
+              border: pw.Border.all(color: borderColor),
+              borderRadius: pw.BorderRadius.circular(6),
+            ),
+            child: pw.Text(
+              agendaKeperluan,
+              style: pw.TextStyle(color: darkColor, fontSize: 10),
+            ),
           ),
 
           pw.SizedBox(height: 18),
@@ -397,53 +395,131 @@ class PdfPeminjamanService {
 
           pw.SizedBox(height: 22),
 
-          // TANDA TANGAN
-          pw.Align(
-            alignment: pw.Alignment.centerRight,
-            child: pw.Container(
-              width: 220,
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.center,
-                children: [
-                  pw.Text(
-                    'Pemohon Peminjaman,',
-                    style: pw.TextStyle(color: darkColor, fontSize: 10),
-                  ),
-                  pw.SizedBox(height: 6),
-                  pw.Container(
-                    height: 90,
-                    width: 200,
-                    alignment: pw.Alignment.center,
-                    child: pw.Image(signatureImage, fit: pw.BoxFit.contain),
-                  ),
-                  pw.SizedBox(height: 5),
-                  pw.Container(
-                    width: 200,
-                    decoration: pw.BoxDecoration(
-                      border: pw.Border(
-                        bottom: pw.BorderSide(color: darkColor, width: 0.8),
+          // TANDA TANGAN DAN PERSETUJUAN
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              // PERSETUJUAN PEJABAT - SEBELAH KIRI
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Text(
+                      'Menyetujui,',
+                      style: pw.TextStyle(color: darkColor, fontSize: 10),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Container(
+                      height: 90,
+                      width: double.infinity,
+                      alignment: pw.Alignment.center,
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(color: borderColor, width: 0.7),
+                        borderRadius: pw.BorderRadius.circular(5),
+                        color: backgroundColor,
+                      ),
+                      child: pw.Text(
+                        'Tanda Tangan Pejabat',
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(color: mutedColor, fontSize: 8),
                       ),
                     ),
-                  ),
-                  pw.SizedBox(height: 6),
-                  pw.Text(
-                    namaPemohon,
-                    textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(
-                      color: darkColor,
-                      fontSize: 10,
-                      fontWeight: pw.FontWeight.bold,
+                    pw.SizedBox(height: 5),
+                    pw.Container(
+                      width: 180,
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border(
+                          bottom: pw.BorderSide(color: darkColor, width: 0.8),
+                        ),
+                      ),
                     ),
-                  ),
-                  pw.SizedBox(height: 3),
-                  pw.Text(
-                    'ID: $idPemohon',
-                    textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(color: mutedColor, fontSize: 8),
-                  ),
-                ],
+                    pw.SizedBox(height: 6),
+                    pw.Text(
+                      'Nama Pejabat',
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(
+                        color: darkColor,
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 3),
+                    pw.Text(
+                      'Jabatan Pejabat',
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(color: mutedColor, fontSize: 8),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#FFF7ED'),
+                        borderRadius: pw.BorderRadius.circular(4),
+                      ),
+                      child: pw.Text(
+                        'Menunggu Persetujuan',
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(
+                          color: PdfColor.fromHex('#9A3412'),
+                          fontSize: 7,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+
+              pw.SizedBox(width: 20),
+
+              // TANDA TANGAN PEMOHON - SEBELAH KANAN
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Text(
+                      'Pemohon Peminjaman,',
+                      style: pw.TextStyle(color: darkColor, fontSize: 10),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Container(
+                      height: 90,
+                      width: double.infinity,
+                      alignment: pw.Alignment.center,
+                      child: pw.Image(signatureImage, fit: pw.BoxFit.contain),
+                    ),
+                    pw.SizedBox(height: 5),
+                    pw.Container(
+                      width: 180,
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border(
+                          bottom: pw.BorderSide(color: darkColor, width: 0.8),
+                        ),
+                      ),
+                    ),
+                    pw.SizedBox(height: 6),
+                    pw.Text(
+                      namaPemohon,
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(
+                        color: darkColor,
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 3),
+                    pw.Text(
+                      'ID: $idPemohon',
+                      textAlign: pw.TextAlign.center,
+                      style: pw.TextStyle(color: mutedColor, fontSize: 8),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
 
           pw.SizedBox(height: 18),

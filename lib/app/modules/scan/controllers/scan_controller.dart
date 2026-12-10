@@ -104,7 +104,7 @@ class ScanController extends GetxController {
       Get.snackbar(
         'Gagal',
         'Kode barang tidak tersedia.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
       );
       return;
     }
@@ -121,7 +121,7 @@ class ScanController extends GetxController {
       Get.snackbar(
         'Informasi',
         'Barang sudah ada di keranjang.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
       );
       return;
     }
@@ -131,7 +131,7 @@ class ScanController extends GetxController {
     Get.snackbar(
       'Berhasil',
       'Barang berhasil dimasukkan ke keranjang.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: ScanStyle.primary,
       colorText: ScanStyle.white,
       margin: const EdgeInsets.all(16),

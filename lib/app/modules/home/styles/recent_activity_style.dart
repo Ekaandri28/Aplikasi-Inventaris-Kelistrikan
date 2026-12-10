@@ -124,16 +124,9 @@ class RecentActivityStyle {
   static BoxDecoration cardDecoration = BoxDecoration(
     color: cardColor,
     borderRadius: BorderRadius.circular(cardRadius),
-    border: Border.all(
-      color: borderColor,
-      width: 1,
-    ),
+    border: Border.all(color: borderColor, width: 1),
     boxShadow: const [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 }

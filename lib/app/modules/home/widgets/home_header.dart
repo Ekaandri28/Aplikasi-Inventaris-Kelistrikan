@@ -53,10 +53,7 @@ class HomeHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'BBPPMPV BMTI',
-                      style: HomeStyle.institutionTitle,
-                    ),
+                    Text('BBPPMPV BMTI', style: HomeStyle.institutionTitle),
                     SizedBox(height: 3),
                     Text(
                       'KEMENDIKDASMEN',
@@ -92,17 +89,11 @@ class HomeHeader extends StatelessWidget {
           // =========================
           // INFORMASI PENGGUNA
           // =========================
-          const Text(
-            'Selamat Datang!',
-            style: HomeStyle.welcomeText,
-          ),
+          const Text('Selamat Datang!', style: HomeStyle.welcomeText),
 
           const SizedBox(height: 4),
 
-          const Text(
-            'Eka',
-            style: HomeStyle.userName,
-          ),
+          const Text('Eka', style: HomeStyle.userName),
 
           const SizedBox(height: 8),
 
@@ -141,17 +132,11 @@ class HomeHeader extends StatelessWidget {
           // =========================
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: HomeStyle.primaryDark,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: const Color(0x330D9488),
-                width: 1,
-              ),
+              border: Border.all(color: const Color(0x330D9488), width: 1),
             ),
             child: const Row(
               children: [

@@ -100,21 +100,10 @@ class ActiveBorrowersStyle {
 
   static const BoxDecoration cardDecoration = BoxDecoration(
     color: Colors.white,
-    borderRadius: BorderRadius.all(
-      Radius.circular(cardRadius),
-    ),
-    border: Border.fromBorderSide(
-      BorderSide(
-        width: 1,
-        color: borderColor,
-      ),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(cardRadius)),
+    border: Border.fromBorderSide(BorderSide(width: 1, color: borderColor)),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 }

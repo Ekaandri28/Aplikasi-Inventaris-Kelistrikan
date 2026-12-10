@@ -15,6 +15,7 @@ class SearchFilterSection extends GetView<PeminjamController> {
 
   void _showFilter(BuildContext context) {
     var temporaryStatus = controller.selectedFilter.value;
+    var temporaryPeriod = controller.selectedPeriod.value;
     var temporarySort = controller.selectedSort.value;
     var sortExpanded = false;
 
@@ -27,6 +28,7 @@ class SearchFilterSection extends GetView<PeminjamController> {
           builder: (context, setModalState) {
             final activeCount =
                 (temporaryStatus != 'Semua' ? 1 : 0) +
+                (temporaryPeriod != 'Semua Periode' ? 1 : 0) +
                 (temporarySort != 'Terbaru' ? 1 : 0);
 
             return Container(
@@ -58,40 +60,54 @@ class SearchFilterSection extends GetView<PeminjamController> {
                             Wrap(
                               spacing: 8,
                               runSpacing: 9,
-                              children: [
-                                _statusChip(
-                                  'Semua',
+                              children: controller.statusFilters.map((filter) {
+                                final value = filter['value'].toString();
+                                final label = filter['label'].toString();
+
+                                final color = switch (value) {
+                                  'Dipinjam' => const Color(0xFFD97706),
+                                  'Terlambat' => const Color(0xFFDC2626),
+                                  'Dikembalikan' => const Color(0xFF059669),
+                                  _ => _primary,
+                                };
+
+                                return _statusChip(
+                                  label,
+                                  value,
                                   temporaryStatus,
-                                  _primary,
-                                  (value) => setModalState(
-                                    () => temporaryStatus = value,
+                                  color,
+                                  (selected) => setModalState(
+                                    () => temporaryStatus = selected,
                                   ),
-                                ),
-                                _statusChip(
-                                  'Dipinjam',
-                                  temporaryStatus,
-                                  const Color(0xFFD97706),
-                                  (value) => setModalState(
-                                    () => temporaryStatus = value,
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 26),
+                            _sectionHeading(
+                              Icons.calendar_month_outlined,
+                              'Periode Peminjaman',
+                              'Pilih rentang waktu transaksi',
+                            ),
+                            const SizedBox(height: 13),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 9,
+                              children: PeminjamController.periodFilters.map((
+                                filter,
+                              ) {
+                                final value = filter['value']!;
+                                final label = filter['label']!;
+
+                                return _statusChip(
+                                  label,
+                                  value,
+                                  temporaryPeriod,
+                                  const Color(0xFF2563EB),
+                                  (selected) => setModalState(
+                                    () => temporaryPeriod = selected,
                                   ),
-                                ),
-                                _statusChip(
-                                  'Terlambat',
-                                  temporaryStatus,
-                                  const Color(0xFFDC2626),
-                                  (value) => setModalState(
-                                    () => temporaryStatus = value,
-                                  ),
-                                ),
-                                _statusChip(
-                                  'Dikembalikan',
-                                  temporaryStatus,
-                                  const Color(0xFF059669),
-                                  (value) => setModalState(
-                                    () => temporaryStatus = value,
-                                  ),
-                                ),
-                              ],
+                                );
+                              }).toList(),
                             ),
                             const SizedBox(height: 26),
                             _sectionHeading(
@@ -108,13 +124,16 @@ class SearchFilterSection extends GetView<PeminjamController> {
                                 () => sortExpanded = !sortExpanded,
                               ),
                               child: Column(
-                                children: controller.sortFilters.map((item) {
+                                children: controller.sortFilters.map((filter) {
+                                  final value = filter['value'].toString();
+                                  final label = filter['label'].toString();
+
                                   return _optionTile(
-                                    title: item,
-                                    selected: temporarySort == item,
+                                    title: label,
+                                    selected: temporarySort == value,
                                     onTap: () {
                                       setModalState(() {
-                                        temporarySort = item;
+                                        temporarySort = value;
                                         sortExpanded = false;
                                       });
                                     },
@@ -139,6 +158,7 @@ class SearchFilterSection extends GetView<PeminjamController> {
                               onPressed: () {
                                 setModalState(() {
                                   temporaryStatus = 'Semua';
+                                  temporaryPeriod = 'Semua Periode';
                                   temporarySort = 'Terbaru';
                                   sortExpanded = false;
                                 });
@@ -170,6 +190,7 @@ class SearchFilterSection extends GetView<PeminjamController> {
                               onPressed: () {
                                 controller.applyFilters(
                                   status: temporaryStatus,
+                                  period: temporaryPeriod,
                                   sort: temporarySort,
                                 );
                                 Navigator.pop(context);
@@ -312,14 +333,15 @@ class SearchFilterSection extends GetView<PeminjamController> {
 
   Widget _statusChip(
     String label,
+    String value,
     String selected,
     Color color,
     ValueChanged<String> onTap,
   ) {
-    final isSelected = selected == label;
+    final isSelected = selected == value;
 
     return InkWell(
-      onTap: () => onTap(label),
+      onTap: () => onTap(value),
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -498,8 +520,8 @@ class SearchFilterSection extends GetView<PeminjamController> {
                 fontSize: 12,
                 color: PeminjamStyle.textPrimary,
               ),
-              decoration: const InputDecoration(
-                hintText: 'Cari nama peminjam, ID, atau alat',
+              decoration: InputDecoration(
+                hintText: controller.searchPlaceholder,
                 hintStyle: TextStyle(
                   fontSize: 12,
                   color: PeminjamStyle.textMuted,
@@ -515,6 +537,7 @@ class SearchFilterSection extends GetView<PeminjamController> {
           Obx(() {
             final activeCount =
                 (controller.selectedFilter.value != 'Semua' ? 1 : 0) +
+                (controller.selectedPeriod.value != 'Semua Periode' ? 1 : 0) +
                 (controller.selectedSort.value != 'Terbaru' ? 1 : 0);
 
             return InkWell(

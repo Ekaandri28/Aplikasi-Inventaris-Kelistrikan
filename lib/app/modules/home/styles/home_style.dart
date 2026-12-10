@@ -31,12 +31,7 @@ class HomeStyle {
 
   static const double headerRadius = 28;
 
-  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(
-    20,
-    18,
-    20,
-    24,
-  );
+  static const EdgeInsets headerPadding = EdgeInsets.fromLTRB(20, 18, 20, 24);
 
   // =========================
   // CARD
@@ -46,21 +41,12 @@ class HomeStyle {
 
   static const BoxDecoration cardDecoration = BoxDecoration(
     color: white,
-    borderRadius: BorderRadius.all(
-      Radius.circular(cardRadius),
-    ),
+    borderRadius: BorderRadius.all(Radius.circular(cardRadius)),
     border: Border.fromBorderSide(
-      BorderSide(
-        color: Color(0xFFECFDF5),
-        width: 1,
-      ),
+      BorderSide(color: Color(0xFFECFDF5), width: 1),
     ),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x08000000),
-        blurRadius: 12,
-        offset: Offset(0, 4),
-      ),
+      BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4)),
     ],
   );
 
@@ -129,8 +115,6 @@ class HomeStyle {
   static const double scanButtonSize = 56;
 }
 
-
-
 // =========================
 // POPULAR ITEMS
 // =========================
@@ -189,17 +173,10 @@ extension HomePopularItemsStyle on HomeStyle {
     color: Colors.white,
     borderRadius: BorderRadius.all(Radius.circular(16)),
     border: Border.fromBorderSide(
-      BorderSide(
-        width: 1,
-        color: Color(0x99ECFDF5),
-      ),
+      BorderSide(width: 1, color: Color(0x99ECFDF5)),
     ),
     boxShadow: [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 }

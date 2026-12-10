@@ -17,7 +17,7 @@ class RuanganSearchFilter extends GetView<RuanganController> {
     var draftAvailability = controller.selectedAvailability.value;
     var draftMaintenance = controller.selectedMaintenance.value;
     var draftSort = controller.selectedSort.value;
-    var sortExpanded = false;
+    var draftItemType = controller.selectedItemType.value;
 
     showModalBottomSheet<void>(
       context: context,
@@ -29,7 +29,8 @@ class RuanganSearchFilter extends GetView<RuanganController> {
             final activeCount =
                 (draftAvailability != 'Semua' ? 1 : 0) +
                 (draftMaintenance != 'Semua Kondisi' ? 1 : 0) +
-                (draftSort != 'Default' ? 1 : 0);
+                (draftSort != 'Default' ? 1 : 0) +
+                (draftItemType != 'Semua Jenis Barang' ? 1 : 0);
 
             return Container(
               height: MediaQuery.of(context).size.height * 0.78,
@@ -124,128 +125,70 @@ class RuanganSearchFilter extends GetView<RuanganController> {
                               title: 'Ketersediaan Alat',
                               subtitle: 'Pilih berdasarkan ketersediaan alat di ruangan',
                             ),
-                            const SizedBox(height: 13),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 9,
-                              children: [
-                                _buildFilterChip(
-                                  label: 'Semua',
-                                  value: 'Semua',
-                                  selected: draftAvailability,
-                                  color: RuanganStyle.primary,
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftAvailability = value;
-                                    });
-                                  },
-                                ),
-                                _buildFilterChip(
-                                  label: 'Lengkap',
-                                  value: 'Lengkap',
-                                  selected: draftAvailability,
-                                  color: const Color(0xFF059669),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftAvailability = value;
-                                    });
-                                  },
-                                ),
-                                _buildFilterChip(
-                                  label: 'Hampir Lengkap',
-                                  value: 'Hampir Lengkap',
-                                  selected: draftAvailability,
-                                  color: const Color(0xFFD97706),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftAvailability = value;
-                                    });
-                                  },
-                                ),
-                                _buildFilterChip(
-                                  label: 'Ketersediaan Rendah',
-                                  value: 'Ketersediaan Rendah',
-                                  selected: draftAvailability,
-                                  color: const Color(0xFFDC2626),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftAvailability = value;
-                                    });
-                                  },
-                                ),
-                              ],
+                            const SizedBox(height: 12),
+                            _buildDropdown(
+                              value: draftAvailability,
+                              options: controller
+                                  .filterConfig
+                                  .availability
+                                  .options
+                                  .map((option) => option.label)
+                                  .toList(),
+                              onChanged: (value) {
+                                setModalState(() => draftAvailability = value);
+                              },
                             ),
 
-                            const SizedBox(height: 27),
+                            const SizedBox(height: 24),
 
                             _buildSectionHeading(
                               icon: Icons.handyman_outlined,
-                              title: 'Kondisi Perawatan',
-                              subtitle: 'Pilih kondisi perawatan ruangan',
+                              title: 'Status Barang',
+                              subtitle: 'Pilih berdasarkan status unit alat',
                             ),
-                            const SizedBox(height: 13),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 9,
-                              children: [
-                                _buildFilterChip(
-                                  label: 'Semua',
-                                  value: 'Semua Kondisi',
-                                  selected: draftMaintenance,
-                                  color: RuanganStyle.primary,
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftMaintenance = value;
-                                    });
-                                  },
-                                ),
-                                _buildFilterChip(
-                                  label: 'Perawatan Rutin',
-                                  value: 'Perawatan Rutin',
-                                  selected: draftMaintenance,
-                                  color: const Color(0xFFD97706),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftMaintenance = value;
-                                    });
-                                  },
-                                ),
-                                _buildFilterChip(
-                                  label: 'Perlu Perbaikan',
-                                  value: 'Perlu Perbaikan',
-                                  selected: draftMaintenance,
-                                  color: const Color(0xFFDC2626),
-                                  onTap: (value) {
-                                    setModalState(() {
-                                      draftMaintenance = value;
-                                    });
-                                  },
-                                ),
-                              ],
+                            const SizedBox(height: 12),
+                            _buildDropdown(
+                              value: draftMaintenance,
+                              options: controller.filterConfig.condition.options
+                                  .map((option) => option.label)
+                                  .toList(),
+                              onChanged: (value) {
+                                setModalState(() => draftMaintenance = value);
+                              },
                             ),
 
-                            const SizedBox(height: 27),
+                            const SizedBox(height: 24),
+
+                            _buildSectionHeading(
+                              icon: Icons.category_outlined,
+                              title: 'Jenis Barang',
+                              subtitle:
+                                  'Pilih nama barang yang tersedia di ruangan',
+                            ),
+                            const SizedBox(height: 12),
+                            _buildDropdown(
+                              value: draftItemType,
+                              options: controller.itemTypeOptions,
+                              onChanged: (value) {
+                                setModalState(() => draftItemType = value);
+                              },
+                            ),
+
+                            const SizedBox(height: 24),
 
                             _buildSectionHeading(
                               icon: Icons.sort_rounded,
                               title: 'Urutkan Ruangan',
                               subtitle: 'Atur urutan daftar ruangan',
                             ),
-                            const SizedBox(height: 13),
-
-                            _buildSortAccordion(
-                              selectedValue: draftSort,
-                              expanded: sortExpanded,
-                              onToggle: () {
-                                setModalState(() {
-                                  sortExpanded = !sortExpanded;
-                                });
-                              },
-                              onSelected: (value) {
-                                setModalState(() {
-                                  draftSort = value;
-                                  sortExpanded = false;
-                                });
+                            const SizedBox(height: 12),
+                            _buildDropdown(
+                              value: draftSort,
+                              options: controller.filterConfig.sort.options
+                                  .map((option) => option.label)
+                                  .toList(),
+                              onChanged: (value) {
+                                setModalState(() => draftSort = value);
                               },
                             ),
                           ],
@@ -269,7 +212,7 @@ class RuanganSearchFilter extends GetView<RuanganController> {
                                   draftAvailability = 'Semua';
                                   draftMaintenance = 'Semua Kondisi';
                                   draftSort = 'Default';
-                                  sortExpanded = false;
+                                  draftItemType = 'Semua Jenis Barang';
                                 });
                               },
                               style: OutlinedButton.styleFrom(
@@ -301,6 +244,7 @@ class RuanganSearchFilter extends GetView<RuanganController> {
                                   availability: draftAvailability,
                                   maintenance: draftMaintenance,
                                   sort: draftSort,
+                                  itemType: draftItemType,
                                 );
                                 Navigator.pop(sheetContext);
                               },
@@ -376,203 +320,61 @@ class RuanganSearchFilter extends GetView<RuanganController> {
     );
   }
 
-  Widget _buildFilterChip({
-    required String label,
+  Widget _buildDropdown({
     required String value,
-    required String selected,
-    required Color color,
-    required ValueChanged<String> onTap,
+    required List<String> options,
+    required ValueChanged<String> onChanged,
   }) {
-    final isSelected = selected == value;
-
-    return InkWell(
-      onTap: () => onTap(value),
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? color.withValues(alpha: 0.10) : _surface,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected ? color : _border,
-            width: isSelected ? 1.4 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isSelected) ...[
-              Icon(Icons.check_circle, size: 14, color: color),
-              const SizedBox(width: 6),
-            ] else ...[
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 7),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? color : _textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSortAccordion({
-    required String selectedValue,
-    required bool expanded,
-    required VoidCallback onToggle,
-    required ValueChanged<String> onSelected,
-  }) {
-    const options = [
-      'Default',
-      'Nama A–Z',
-      'Nama Z–A',
-      'Ketersediaan Tertinggi',
-      'Ketersediaan Terendah',
-      'Jumlah Alat Terbanyak',
-      'Jumlah Alat Tersedikit',
-    ];
+    final safeValue = options.contains(value) ? value : options.first;
 
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 13),
       decoration: BoxDecoration(
-        color: _surface,
-        borderRadius: BorderRadius.circular(13),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: _border),
       ),
-      child: Column(
-        children: [
-          InkWell(
-            onTap: onToggle,
-            borderRadius: BorderRadius.circular(13),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: safeValue,
+          isExpanded: true,
+          borderRadius: BorderRadius.circular(12),
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: RuanganStyle.primary,
+            size: 23,
+          ),
+          style: const TextStyle(
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: _textPrimary,
+          ),
+          items: options.map((option) {
+            final selected = option == safeValue;
+
+            return DropdownMenuItem<String>(
+              value: option,
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.sort_rounded,
-                    size: 18,
-                    color: RuanganStyle.primary,
-                  ),
-                  const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          selectedValue,
-                          style: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: _textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          expanded
-                              ? 'Pilih metode pengurutan'
-                              : 'Ketuk untuk mengubah urutan',
-                          style: const TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontSize: 9,
-                            color: _textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                    child: Text(option, overflow: TextOverflow.ellipsis),
                   ),
-                  AnimatedRotation(
-                    turns: expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 22,
-                      color: _textSecondary,
+                  if (selected)
+                    const Icon(
+                      Icons.check_rounded,
+                      color: RuanganStyle.primary,
+                      size: 18,
                     ),
-                  ),
                 ],
               ),
-            ),
-          ),
-          AnimatedCrossFade(
-            firstChild: const SizedBox(width: double.infinity),
-            secondChild: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-              child: Column(
-                children: options.map((option) {
-                  final isSelected = selectedValue == option;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: InkWell(
-                      onTap: () => onSelected(option),
-                      borderRadius: BorderRadius.circular(10),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? _selectedBackground
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isSelected
-                                ? const Color(0xFF99D5CE)
-                                : Colors.transparent,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                option,
-                                style: TextStyle(
-                                  fontFamily: 'Plus Jakarta Sans',
-                                  fontSize: 11,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
-                                  color: isSelected
-                                      ? RuanganStyle.primary
-                                      : _textPrimary,
-                                ),
-                              ),
-                            ),
-                            if (isSelected)
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 17,
-                                color: RuanganStyle.primary,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            crossFadeState: expanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 200),
-          ),
-        ],
+            );
+          }).toList(),
+          onChanged: (value) {
+            if (value != null) onChanged(value);
+          },
+        ),
       ),
     );
   }
@@ -597,7 +399,7 @@ class RuanganSearchFilter extends GetView<RuanganController> {
               onChanged: controller.searchRooms,
               style: RuanganStyle.searchInput,
               decoration: const InputDecoration(
-                hintText: 'Cari nama ruangan, lokasi, atau PJ',
+                hintText: 'Cari ruangan, barang, kode alat, lemari, atau PJ',
                 hintStyle: RuanganStyle.searchHint,
                 border: InputBorder.none,
                 isDense: true,
@@ -614,7 +416,10 @@ class RuanganSearchFilter extends GetView<RuanganController> {
                 (controller.selectedMaintenance.value != 'Semua Kondisi'
                     ? 1
                     : 0) +
-                (controller.selectedSort.value != 'Default' ? 1 : 0);
+                (controller.selectedSort.value != 'Default' ? 1 : 0) +
+                (controller.selectedItemType.value != 'Semua Jenis Barang'
+                    ? 1
+                    : 0);
 
             return InkWell(
               onTap: () => _showFilter(context),

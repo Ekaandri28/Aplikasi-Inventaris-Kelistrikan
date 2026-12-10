@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../controllers/keranjang_controller.dart';
+import '../viewmodels/keranjang_viewmodel.dart';
 import '../styles/keranjang_style.dart';
 
-class KeranjangView extends GetView<KeranjangController> {
+class KeranjangView extends GetView<KeranjangViewModel> {
   const KeranjangView({super.key});
 
   @override
@@ -332,18 +332,13 @@ class KeranjangView extends GetView<KeranjangController> {
       final dipilih = controller.isDipilih(barang);
       final accordionTerbuka = controller.isAccordionTerbuka(barang);
 
-      final nama = _text(barang['namaBarang'], 'Tanpa Nama');
+      final nama = controller.namaBarang(barang);
 
-      final equipmentCode = _text(
-        barang['equipmentCode'] ?? barang['kodeBarang'] ?? barang['documentId'],
-      );
+      final idEquipment = controller.idEquipment(barang);
 
-      final status = _text(barang['status'], 'READY').toUpperCase();
+      final status = controller.statusBarang(barang);
 
-      final foto = _text(
-        barang['fotoUrl'] ?? barang['gambarUrl'] ?? barang['imageUrl'],
-        '',
-      );
+      final foto = controller.fotoBarang(barang);
 
       return Container(
         width: double.infinity,
@@ -367,7 +362,7 @@ class KeranjangView extends GetView<KeranjangController> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        equipmentCode,
+                        idEquipment,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -398,7 +393,7 @@ class KeranjangView extends GetView<KeranjangController> {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              _lokasiBarang(barang),
+                              controller.lokasiBarang(barang),
                               style: KeranjangStyle.itemLocation,
                             ),
                           ),
@@ -577,29 +572,7 @@ class KeranjangView extends GetView<KeranjangController> {
   }
 
   Widget _buildDetailSpesifikasi(Map<String, dynamic> barang) {
-    final spesifikasi = barang['spesifikasi'];
-
-    final rows = <Widget>[
-      _buildSpecificationRow(
-        'Merek',
-        _text(barang['merek'] ?? barang['brand'] ?? barang['merk']),
-      ),
-    ];
-
-    if (spesifikasi is List) {
-      for (final item in spesifikasi) {
-        if (item is Map) {
-          final label = item['label']?.toString() ?? '';
-          final value = item['value']?.toString() ?? '';
-
-          if (label.isNotEmpty && value.isNotEmpty) {
-            rows.add(_buildSpecificationRow(label, value));
-          }
-        }
-      }
-    } else if (spesifikasi is String && spesifikasi.trim().isNotEmpty) {
-      rows.add(_buildSpecificationRow('Spesifikasi', spesifikasi));
-    }
+    final rows = controller.spesifikasiBarang(barang);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(11, 0, 11, 11),
@@ -607,7 +580,9 @@ class KeranjangView extends GetView<KeranjangController> {
         children: [
           const Divider(height: 1, color: KeranjangStyle.border),
           const SizedBox(height: 9),
-          ...rows,
+          ...rows.map(
+            (row) => _buildSpecificationRow(row['label']!, row['value']!),
+          ),
         ],
       ),
     );
@@ -635,35 +610,6 @@ class KeranjangView extends GetView<KeranjangController> {
         ],
       ),
     );
-  }
-
-  // LOCATION
-
-  String _lokasiBarang(Map<String, dynamic> barang) {
-    final lokasi = _text(
-      barang['lokasiRingkas'] ??
-          barang['lokasiPenyimpanan'] ??
-          barang['lokasi'],
-      '',
-    );
-
-    if (lokasi.isNotEmpty) {
-      return lokasi;
-    }
-
-    final rak = _text(barang['rak'], '');
-    final lemari = _text(barang['lemari'] ?? barang['kodeLemari'], '');
-
-    final parts = <String>[
-      if (rak.isNotEmpty) rak,
-      if (lemari.isNotEmpty) lemari,
-    ];
-
-    if (parts.isNotEmpty) {
-      return parts.join(' • ');
-    }
-
-    return 'Lokasi belum diisi';
   }
 
   // FOOTER
@@ -802,15 +748,5 @@ class KeranjangView extends GetView<KeranjangController> {
         ),
       ),
     );
-  }
-
-  // TEXT HELPER
-
-  String _text(dynamic value, [String fallback = '-']) {
-    if (value == null || value.toString().trim().isEmpty) {
-      return fallback;
-    }
-
-    return value.toString();
   }
 }

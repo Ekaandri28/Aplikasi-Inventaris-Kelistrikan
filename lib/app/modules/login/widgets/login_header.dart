@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../styles/login_style.dart';
 
 class LoginHeader extends StatelessWidget {
@@ -101,10 +102,7 @@ class LoginHeader extends StatelessWidget {
         const Text(
           'Masuk untuk mengelola inventaris peralatan.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            color: LoginStyle.textSecondary,
-          ),
+          style: TextStyle(fontSize: 13, color: LoginStyle.textSecondary),
         ),
       ],
     );

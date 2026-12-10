@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../routes/app_pages.dart';
 import '../../home/widgets/bottom_navigation.dart';
+import '../../../data/models/barang/barang_model.dart';
 import '../controllers/barang_controller.dart';
 import '../widgets/barang_header.dart';
 import '../widgets/inventory_condition_card.dart';
@@ -21,17 +22,18 @@ class BarangView extends GetView<BarangController> {
       body: SafeArea(
         bottom: false,
         child: ListView(
+          controller: controller.scrollController,
           padding: EdgeInsets.zero,
           children: [
             // HEADER
             const BarangHeader(),
 
             // RINGKASAN KONDISI INVENTARIS
-            const InventoryConditionCard(
-              total: 48,
-              ready: 38,
-              borrowed: 7,
-              service: 3,
+            InventoryConditionCard(
+              total: controller.summary.totalUnits,
+              ready: controller.summary.readyUnits,
+              borrowed: controller.summary.borrowedUnits,
+              service: controller.summary.maintenanceUnits,
             ),
 
             // SEARCH DAN FILTER
@@ -39,30 +41,62 @@ class BarangView extends GetView<BarangController> {
 
             // DAFTAR BARANG DINAMIS
             Obx(() {
-              final items = controller.filteredItems;
+              final filteredItems = controller.filteredItems;
+              final items = controller.visibleItems;
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (items.isEmpty)
+                  if (filteredItems.isEmpty)
                     _buildEmptyState()
-                  else
+                  else ...[
                     ...items.map(
                       (item) => ItemBarangCard(
-                        kodeBarang: item.kodeBarang,
-                        namaBarang: item.namaBarang,
+                        kodeBarang: item.idEquipment,
+                        namaBarang: item.itemName,
                         status: item.status,
-                        ruangan: item.ruangan,
-                        lemari: item.lemari,
-                        rak: item.rak,
-                        spesifikasi: item.spesifikasi,
-                        namaPeminjam: item.namaPeminjam,
-                        jabatanPeminjam: item.jabatanPeminjam,
-                        inisialPeminjam: item.inisialPeminjam,
-                        batasPengembalian: item.batasPengembalian,
+                        ruangan: item.location.roomName,
+                        lemari: item.location.cabinetName,
+                        rak: item.location.locationInRoom,
+                        spesifikasi: item.specifications
+                            .map(
+                              (spec) => {
+                                'label': spec.label,
+                                'value': spec.value,
+                              },
+                            )
+                            .toList(),
                         onLocationPressed: () => _openCabinetForItem(item),
                       ),
                     ),
+
+                    if (controller.isLoadingMore.value)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                width: 25,
+                                height: 25,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: BarangStyle.primary,
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                'Memuat barang berikutnya...',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               );
             }),
@@ -80,15 +114,15 @@ class BarangView extends GetView<BarangController> {
     );
   }
 
-  void _openCabinetForItem(dynamic item) {
+  void _openCabinetForItem(BarangItemModel item) {
     Get.toNamed(
       Routes.detailLemari,
       arguments: {
-        'kodeLemari': item.lemari ?? '-',
-        'namaLemari': item.lemari ?? 'Lemari',
-        'lokasiRak': item.rak ?? '-',
-        'namaRuangan': item.ruangan ?? '-',
-        'selectedNamaBarang': item.namaBarang,
+        'kodeLemari': item.location.cabinetName,
+        'namaLemari': item.location.cabinetName,
+        'lokasiRak': item.location.locationInRoom,
+        'namaRuangan': item.location.roomName,
+        'selectedNamaBarang': item.itemName,
       },
     );
   }

@@ -1,4 +1,33 @@
+import '../models/barang/barang_model.dart';
+import '../providers/dummy/barang_data_dummy.dart';
+
 class BarangRepository {
+  // DATA DUMMY HALAMAN BARANG
+
+  BarangResponseModel getBarangData() {
+    return BarangMockProvider.barangData;
+  }
+
+  BarangSummaryModel getSummary() {
+    return getBarangData().summary;
+  }
+
+  BarangFilterOptionsModel getFilterOptions() {
+    return getBarangData().filterOptions;
+  }
+
+  BarangSearchModel getSearchConfig() {
+    return getBarangData().search;
+  }
+
+  List<BarangModel> getBarangList() {
+    return getBarangData().data;
+  }
+
+  List<BarangItemModel> getBarangItems() {
+    return getBarangData().items;
+  }
+
   // DATA SEMENTARA UNTUK PENGUJIAN SCAN QR.
   // Nilai kodeBarang harus sama persis dengan isi QR Code.
 
@@ -28,7 +57,6 @@ class BarangRepository {
       return null;
     }
 
-    // Simulasi proses pencarian data.
     await Future.delayed(const Duration(milliseconds: 300));
 
     final barang = _mockBarang[kode];

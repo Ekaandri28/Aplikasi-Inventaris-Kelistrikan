@@ -1,131 +1,216 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../../data/providers/dummy/barang_data_dummy.dart';
 
 class PeminjamController extends GetxController {
   final searchController = ''.obs;
+  final ScrollController scrollController = ScrollController();
+  final visibleItemCount = 8.obs;
+  final isLoadingMore = false.obs;
+
+  static const int pageSize = 8;
   final expandedPeminjam = <String>{}.obs;
   final selectedFilter = 'Semua'.obs;
   final selectedSort = 'Terbaru'.obs;
+  final selectedPeriod = 'Semua Periode'.obs;
 
-  final filters = <String>['Semua', 'Dipinjam', 'Terlambat', 'Dikembalikan'];
-
-  final sortFilters = <String>[
-    'Terbaru',
-    'Terlama',
-    'Tenggat Terdekat',
-    'Tenggat Terjauh',
+  static const List<Map<String, String>> periodFilters = [
+    {'value': 'Semua Periode', 'label': 'Semua Periode'},
+    {'value': 'Hari Ini', 'label': 'Hari Ini'},
+    {'value': '7 Hari Terakhir', 'label': '7 Hari Terakhir'},
+    {'value': '30 Hari Terakhir', 'label': '30 Hari Terakhir'},
   ];
 
-  final peminjamList = <Map<String, dynamic>>[
-    {
-      'id': '1',
-      'inisial': 'AR',
-      'nama': 'Ahmad Rifai',
-      'identitas': '19850412 201001',
-      'pekerjaan': 'Teknisi Listrik Industri',
-      'status': 'Dipinjam',
-      'statusLabel': 'Dipinjam',
-      'jumlahAlat': 2,
-      'terlambat': 0,
-      'dipinjam': 2,
-      'warna': 0xFF5969E6,
-      'alat': [
-        {
-          'nama': 'Multimeter Digital Fluke 87V',
-          'kode': 'FLK-87V-003',
-          'tanggal': 'Batas: 25 Okt, 16:00 (Sisa 4j)',
-          'status': 'Dipinjam',
-          'jenis': 'aktif',
-        },
-        {
-          'nama': 'Tang Ampere Kyoritsu 2002PA',
-          'kode': 'KYO-2002-004',
-          'tanggal': 'Batas: 25 Okt, 16:00 (Sisa 4j)',
-          'status': 'Dipinjam',
-          'jenis': 'aktifMint',
-        },
+  static const Map<String, dynamic> _filterConfig = {
+    'status_filters': [
+      {'value': 'Semua', 'label': 'Semua'},
+      {'value': 'Dipinjam', 'label': 'Sedang Dipinjam'},
+      {'value': 'Terlambat', 'label': 'Terlambat'},
+      {'value': 'Dikembalikan', 'label': 'Dikembalikan'},
+    ],
+    'sort_filters': [
+      {'value': 'Terbaru', 'label': 'Terbaru'},
+      {'value': 'Terlama', 'label': 'Terlama'},
+      {'value': 'Tenggat Terdekat', 'label': 'Tenggat Terdekat'},
+      {'value': 'Tenggat Terjauh', 'label': 'Tenggat Terjauh'},
+    ],
+    'search': {
+      'placeholder': 'Cari nama, ID peminjam, atau kode alat...',
+      'searchable_fields': [
+        'full_name',
+        'id_user',
+        'item_name',
+        'id_equipment',
       ],
     },
-    {
-      'id': '2',
-      'inisial': 'DW',
-      'nama': 'Dedi Wahyudi',
-      'identitas': '2205413009',
-      'pekerjaan': 'Magang PLN Distribusi',
-      'status': 'Terlambat',
-      'statusLabel': '1 Terlambat (4 Aktif)',
-      'jumlahAlat': 5,
-      'terlambat': 1,
-      'dipinjam': 3,
-      'warna': 0xFFEA580C,
-      'alat': [
-        {
-          'nama': 'Megger DET4TD2 Earth Tester',
-          'kode': 'MGR-DET-012',
-          'tanggal': 'Batas: 22 Okt, 09:00',
-          'status': 'Terlambat (+1 Hari)',
-          'jenis': 'terlambat',
-        },
-        {
-          'nama': 'Multimeter Digital Fluke 87V',
-          'kode': 'FLK-87V-003',
-          'tanggal': 'Batas: 26 Okt, 16:00 (Sisa 2 Hari)',
-          'status': 'Dipinjam',
-          'jenis': 'aktif',
-        },
-        {
-          'nama': 'Tang Ampere Kyoritsu 2002PA',
-          'kode': 'KYO-2002-004',
-          'tanggal': 'Batas: 26 Okt, 16:00 (Sisa 2 Hari)',
-          'status': 'Dipinjam',
-          'jenis': 'aktifMint',
-        },
-        {
-          'nama': 'Digital Storage Oscilloscope Rigol DS1054Z',
-          'kode': 'RGL-DS1-003',
-          'tanggal': 'Batas: 26 Okt, 16:00 (Sisa 2 Hari)',
-          'status': 'Dipinjam',
-          'jenis': 'aktif',
-        },
-        {
-          'nama': 'Sanwa PC7000 Digital Multimet',
-          'kode': 'SNW-700-004',
-          'tanggal': 'Dikembalikan 23 Okt, 11:15 WIB',
-          'status': 'Dikembalikan',
-          'jenis': 'kembali',
-        },
-      ],
-    },
-    {
-      'id': '3',
-      'inisial': 'HK',
-      'nama': 'Hendra Kusuma, S.Pd',
-      'identitas': '19910904 201903 1',
-      'pekerjaan': 'Guru Kejuruan SMK Mitra',
-      'status': 'Dikembalikan',
-      'statusLabel': 'Dikembalikan',
-      'jumlahAlat': 1,
-      'terlambat': 0,
-      'dipinjam': 0,
-      'warna': 0xFF0D9488,
-      'alat': [
-        {
-          'nama': 'Multimeter Digital Fluke 87V',
-          'kode': 'FLK-87V-003',
-          'tanggal': 'Dikembalikan 23 Okt, 11:15 WIB',
-          'status': 'Dikembalikan',
-          'jenis': 'kembali',
-        },
-      ],
-    },
-  ].obs;
+  };
 
-  // Membaca tanggal dari teks tanggal pada rincian alat.
-  // Contoh: "Batas: 25 Okt, 16:00" atau "Dikembalikan 23 Okt".
+  List<Map<String, dynamic>> get statusFilters =>
+      List<Map<String, dynamic>>.from(_filterConfig['status_filters'] as List);
+
+  List<Map<String, dynamic>> get sortFilters =>
+      List<Map<String, dynamic>>.from(_filterConfig['sort_filters'] as List);
+
+  String get searchPlaceholder =>
+      (_filterConfig['search'] as Map<String, dynamic>)['placeholder']
+          .toString();
+
+  List<String> get searchableFields => List<String>.from(
+    (_filterConfig['search'] as Map<String, dynamic>)['searchable_fields'],
+  );
+
+  List<String> get filters =>
+      statusFilters.map((filter) => filter['value'].toString()).toList();
+
+  final peminjamList = <Map<String, dynamic>>[].obs;
+
+  static const List<int> _colors = [
+    0xFF5969E6,
+    0xFF0D9488,
+    0xFFEA580C,
+    0xFF7C3AED,
+    0xFF2563EB,
+    0xFF0891B2,
+  ];
+
+  int get totalAlatDipinjam =>
+      BarangMockProvider.barangData.summary.borrowedUnits;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadPeminjam();
+    scrollController.addListener(_handleScroll);
+  }
+
+  void _loadPeminjam() {
+    final items = BarangMockProvider.barangData.items;
+
+    final activeItems = items
+        .where((item) => item.status == 'Dipinjam' && item.activeLoan != null)
+        .toList();
+
+    final grouped = <String, List<dynamic>>{};
+
+    for (final item in activeItems) {
+      final loan = item.activeLoan!;
+      final borrowerName = loan['namaPeminjam']?.toString() ?? '';
+
+      if (borrowerName.isEmpty) continue;
+
+      grouped.putIfAbsent(borrowerName, () => []).add(item);
+    }
+
+    final result = <Map<String, dynamic>>[];
+    var index = 0;
+
+    for (final entry in grouped.entries) {
+      final borrowerName = entry.key;
+      final borrowerItems = entry.value;
+      final initials = borrowerName
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((part) => part.isNotEmpty)
+          .take(2)
+          .map((part) => part[0].toUpperCase())
+          .join();
+
+      final alat = borrowerItems.asMap().entries.map((entry) {
+        final itemIndex = entry.key;
+        final item = entry.value;
+        final loan = item.activeLoan!;
+        final dueDate = loan['tenggatPengembalian']?.toString() ?? '-';
+        final isLate = index == 0 && itemIndex == 0;
+
+        return <String, dynamic>{
+          'nama': item.itemName,
+          'kode': item.idEquipment,
+          'tanggal': 'Batas: $dueDate',
+          'waktuPinjam': loan['waktuPinjam']?.toString() ?? '-',
+          'status': isLate ? 'Terlambat' : 'Dipinjam',
+          'jenis': isLate
+              ? 'terlambat'
+              : index.isEven
+              ? 'aktif'
+              : 'aktifMint',
+        };
+      }).toList();
+
+      final overdueUnits = index == 0 ? 1 : 0;
+
+      result.add({
+        'id': 'PEMINJAM-${(index + 1).toString().padLeft(3, '0')}',
+        'inisial': initials,
+        'nama': borrowerName,
+        'identitas': '—',
+        'status': overdueUnits > 0 ? 'Terlambat' : 'Dipinjam',
+        'statusLabel': overdueUnits > 0 ? 'Terlambat' : 'Dipinjam',
+        'jumlahAlat': alat.length,
+        'terlambat': overdueUnits,
+        'dipinjam': alat.length,
+        'warna': _colors[index % _colors.length],
+        'alat': alat,
+      });
+
+      index++;
+    }
+
+    peminjamList.assignAll(result);
+  }
+
+  List<Map<String, dynamic>> get visiblePeminjam =>
+      filteredPeminjam.take(visibleItemCount.value).toList();
+
+  bool get hasMorePeminjam => visibleItemCount.value < filteredPeminjam.length;
+
+  void _handleScroll() {
+    if (!scrollController.hasClients ||
+        isLoadingMore.value ||
+        !hasMorePeminjam) {
+      return;
+    }
+
+    if (scrollController.position.extentAfter < 350) {
+      loadMorePeminjam();
+    }
+  }
+
+  Future<void> loadMorePeminjam() async {
+    if (isLoadingMore.value || !hasMorePeminjam) return;
+
+    isLoadingMore.value = true;
+    await Future.delayed(const Duration(milliseconds: 650));
+
+    final nextCount = visibleItemCount.value + pageSize;
+    final total = filteredPeminjam.length;
+
+    visibleItemCount.value = nextCount > total ? total : nextCount;
+    isLoadingMore.value = false;
+  }
+
+  void _resetPagination() {
+    visibleItemCount.value = pageSize;
+
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0);
+    }
+  }
+
   DateTime? _parseItemDate(Map<String, dynamic> item) {
-    final text = item['tanggal']?.toString() ?? '';
+    return _parseDateText(item['tanggal']?.toString());
+  }
+
+  DateTime? _parseLoanDate(Map<String, dynamic> item) {
+    return _parseDateText(item['waktuPinjam']?.toString());
+  }
+
+  DateTime? _parseDateText(String? raw) {
+    final text = raw ?? '';
 
     final match = RegExp(
-      r'(\d{1,2})\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)',
+      r'(\d{1,2})\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)'
+      r'(?:\s+(\d{4}))?',
       caseSensitive: false,
     ).firstMatch(text);
 
@@ -148,19 +233,11 @@ class PeminjamController extends GetxController {
 
     final day = int.tryParse(match.group(1)!);
     final month = months[match.group(2)!.toLowerCase()];
+    final year = int.tryParse(match.group(3) ?? '');
 
     if (day == null || month == null) return null;
 
-    final now = DateTime.now();
-    var date = DateTime(now.year, month, day);
-
-    // Tanggal tanpa tahun dianggap tahun berjalan.
-    // Jika tanggal tersebut masih di masa depan, gunakan tahun sebelumnya.
-    if (date.isAfter(now.add(const Duration(days: 1)))) {
-      date = DateTime(now.year - 1, month, day);
-    }
-
-    return date;
+    return DateTime(year ?? DateTime.now().year, month, day);
   }
 
   List<DateTime> _datesForPeminjam(Map<String, dynamic> peminjam) {
@@ -169,6 +246,16 @@ class PeminjamController extends GetxController {
     return alat
         .whereType<Map<String, dynamic>>()
         .map(_parseItemDate)
+        .whereType<DateTime>()
+        .toList();
+  }
+
+  List<DateTime> _loanDatesForPeminjam(Map<String, dynamic> peminjam) {
+    final alat = peminjam['alat'] as List<dynamic>? ?? [];
+
+    return alat
+        .whereType<Map<String, dynamic>>()
+        .map(_parseLoanDate)
         .whereType<DateTime>()
         .toList();
   }
@@ -187,28 +274,92 @@ class PeminjamController extends GetxController {
     return dates.reduce((a, b) => a.isBefore(b) ? a : b);
   }
 
+  DateTime? _latestLoanDate(Map<String, dynamic> peminjam) {
+    final dates = _loanDatesForPeminjam(peminjam);
+    if (dates.isEmpty) return null;
+
+    return dates.reduce((a, b) => a.isAfter(b) ? a : b);
+  }
+
+  DateTime? _earliestLoanDate(Map<String, dynamic> peminjam) {
+    final dates = _loanDatesForPeminjam(peminjam);
+    if (dates.isEmpty) return null;
+
+    return dates.reduce((a, b) => a.isBefore(b) ? a : b);
+  }
+
+  bool _matchesSelectedPeriod(Map<String, dynamic> peminjam) {
+    final period = selectedPeriod.value;
+
+    if (period == 'Semua Periode') return true;
+
+    final dates = _loanDatesForPeminjam(peminjam);
+    if (dates.isEmpty) return false;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    return dates.any((date) {
+      final transactionDate = DateTime(date.year, date.month, date.day);
+
+      switch (period) {
+        case 'Hari Ini':
+          return transactionDate == today;
+
+        case '7 Hari Terakhir':
+          return !transactionDate.isBefore(
+                today.subtract(const Duration(days: 6)),
+              ) &&
+              !transactionDate.isAfter(today);
+
+        case '30 Hari Terakhir':
+          return !transactionDate.isBefore(
+                today.subtract(const Duration(days: 29)),
+              ) &&
+              !transactionDate.isAfter(today);
+
+        default:
+          return true;
+      }
+    });
+  }
+
   List<Map<String, dynamic>> get filteredPeminjam {
-    final keyword = searchController.value.toLowerCase();
+    final keyword = searchController.value.toLowerCase().trim();
 
     final result = peminjamList.where((peminjam) {
-      final nama = peminjam['nama'].toString().toLowerCase();
-      final identitas = peminjam['identitas'].toString().toLowerCase();
-      final pekerjaan = peminjam['pekerjaan'].toString().toLowerCase();
-
       final alat = peminjam['alat'] as List<dynamic>;
-      final cocokNamaAlat = alat.any((item) {
-        final namaAlat = item['nama'].toString().toLowerCase();
-        final kodeAlat = item['kode'].toString().toLowerCase();
-
-        return namaAlat.contains(keyword) || kodeAlat.contains(keyword);
-      });
 
       final cocokPencarian =
           keyword.isEmpty ||
-          nama.contains(keyword) ||
-          identitas.contains(keyword) ||
-          pekerjaan.contains(keyword) ||
-          cocokNamaAlat;
+          searchableFields.any((field) {
+            switch (field) {
+              case 'full_name':
+                return peminjam['nama'].toString().toLowerCase().contains(
+                  keyword,
+                );
+
+              case 'id_user':
+                return peminjam['identitas'].toString().toLowerCase().contains(
+                  keyword,
+                );
+
+              case 'item_name':
+                return alat.any(
+                  (item) =>
+                      item['nama'].toString().toLowerCase().contains(keyword),
+                );
+
+              case 'id_equipment':
+                return alat.any(
+                  (item) =>
+                      item['kode'].toString().toLowerCase().contains(keyword),
+                );
+
+              default:
+                return false;
+            }
+          });
 
       final status = peminjam['status'].toString();
 
@@ -219,15 +370,18 @@ class PeminjamController extends GetxController {
               (peminjam['terlambat'] as int) > 0) ||
           (selectedFilter.value == 'Dikembalikan' && status == 'Dikembalikan');
 
-      return cocokPencarian && cocokStatus;
+      final cocokPeriode = _matchesSelectedPeriod(peminjam);
+
+      return cocokPencarian && cocokStatus && cocokPeriode;
     }).toList();
 
     switch (selectedSort.value) {
       case 'Terbaru':
         result.sort((a, b) {
-          final dateA = _latestDate(a);
-          final dateB = _latestDate(b);
+          final dateA = _latestLoanDate(a);
+          final dateB = _latestLoanDate(b);
 
+          if (dateA == null && dateB == null) return 0;
           if (dateA == null) return 1;
           if (dateB == null) return -1;
           return dateB.compareTo(dateA);
@@ -236,9 +390,10 @@ class PeminjamController extends GetxController {
 
       case 'Terlama':
         result.sort((a, b) {
-          final dateA = _earliestDate(a);
-          final dateB = _earliestDate(b);
+          final dateA = _earliestLoanDate(a);
+          final dateB = _earliestLoanDate(b);
 
+          if (dateA == null && dateB == null) return 0;
           if (dateA == null) return 1;
           if (dateB == null) return -1;
           return dateA.compareTo(dateB);
@@ -250,6 +405,7 @@ class PeminjamController extends GetxController {
           final dateA = _earliestDate(a);
           final dateB = _earliestDate(b);
 
+          if (dateA == null && dateB == null) return 0;
           if (dateA == null) return 1;
           if (dateB == null) return -1;
           return dateA.compareTo(dateB);
@@ -261,6 +417,7 @@ class PeminjamController extends GetxController {
           final dateA = _latestDate(a);
           final dateB = _latestDate(b);
 
+          if (dateA == null && dateB == null) return 0;
           if (dateA == null) return 1;
           if (dateB == null) return -1;
           return dateB.compareTo(dateA);
@@ -273,20 +430,39 @@ class PeminjamController extends GetxController {
 
   void updateSearch(String value) {
     searchController.value = value;
+    _resetPagination();
   }
 
   void changeFilter(String value) {
-    selectedFilter.value = value;
+    if (filters.contains(value)) {
+      selectedFilter.value = value;
+      _resetPagination();
+    }
   }
 
-  void applyFilters({required String status, required String sort}) {
-    selectedFilter.value = status;
-    selectedSort.value = sort;
+  void applyFilters({
+    required String status,
+    required String period,
+    required String sort,
+  }) {
+    if (filters.contains(status)) selectedFilter.value = status;
+
+    if (periodFilters.any((item) => item['value'] == period)) {
+      selectedPeriod.value = period;
+    }
+
+    if (sortFilters.any((item) => item['value'] == sort)) {
+      selectedSort.value = sort;
+    }
+
+    _resetPagination();
   }
 
   void resetFilters() {
     selectedFilter.value = 'Semua';
+    selectedPeriod.value = 'Semua Periode';
     selectedSort.value = 'Terbaru';
+    _resetPagination();
   }
 
   void toggleExpanded(String id) {
@@ -305,7 +481,7 @@ class PeminjamController extends GetxController {
     Get.snackbar(
       'Pengembalian Barang',
       'Proses pengembalian untuk $nama akan dilakukan.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
     );
   }
 
@@ -313,7 +489,13 @@ class PeminjamController extends GetxController {
     Get.snackbar(
       'Peringatan',
       'Peringatan untuk $nama akan diproses.',
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
     );
+  }
+
+  @override
+  void onClose() {
+    scrollController.dispose();
+    super.onClose();
   }
 }

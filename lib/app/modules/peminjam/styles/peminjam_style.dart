@@ -86,9 +86,7 @@ class PeminjamStyle {
   );
 
   // Dekorasi kartu
-  static BoxDecoration cardDecoration({
-    Color borderColor = border,
-  }) {
+  static BoxDecoration cardDecoration({Color borderColor = border}) {
     return BoxDecoration(
       color: white,
       borderRadius: BorderRadius.circular(cardRadius),
@@ -107,15 +105,9 @@ class PeminjamStyle {
   static BoxDecoration searchDecoration = BoxDecoration(
     color: white,
     borderRadius: BorderRadius.circular(smallRadius),
-    border: Border.all(
-      color: primaryBorder,
-    ),
+    border: Border.all(color: primaryBorder),
     boxShadow: const [
-      BoxShadow(
-        color: Color(0x0C000000),
-        blurRadius: 2,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x0C000000), blurRadius: 2, offset: Offset(0, 1)),
     ],
   );
 }

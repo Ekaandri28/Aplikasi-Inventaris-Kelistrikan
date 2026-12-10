@@ -5,20 +5,16 @@ import '../styles/barang_style.dart';
 class ItemBarangCard extends StatefulWidget {
   const ItemBarangCard({
     super.key,
-    this.kodeBarang = 'FLK-87V-001',
-    this.namaBarang = 'Fluke 87V Industrial Multimeter',
-    this.status = 'READY',
+    required this.kodeBarang,
+    required this.namaBarang,
+    required this.status,
     this.ruangan,
     this.lemari,
     this.rak,
     this.image,
     this.onActionPressed,
     this.onLocationPressed,
-    this.spesifikasi = const [],
-    this.namaPeminjam,
-    this.jabatanPeminjam,
-    this.inisialPeminjam,
-    this.batasPengembalian,
+    required this.spesifikasi,
   });
 
   final String kodeBarang;
@@ -32,17 +28,13 @@ class ItemBarangCard extends StatefulWidget {
   final VoidCallback? onLocationPressed;
 
   final List<Map<String, String>> spesifikasi;
-  final String? namaPeminjam;
-  final String? jabatanPeminjam;
-  final String? inisialPeminjam;
-  final String? batasPengembalian;
 
   @override
   State<ItemBarangCard> createState() => _ItemBarangCardState();
 }
 
 class _ItemBarangCardState extends State<ItemBarangCard> {
-  bool _isExpanded = true;
+  bool _isExpanded = false;
 
   bool get _isReady => widget.status.toUpperCase() == 'READY';
 
@@ -57,85 +49,7 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
   // SPECIFICATIONS
   // =========================================================
 
-  List<Map<String, String>> get _specifications {
-    if (widget.spesifikasi.isNotEmpty) {
-      return widget.spesifikasi;
-    }
-
-    // Data contoh Kyoritsu sesuai desain Figma sebelumnya.
-    if (widget.kodeBarang == 'KYO-2002-002') {
-      return [
-        {'label': 'Tipe & Fitur:', 'value': 'Tang Ampere Digital, True-RMS'},
-        {
-          'label': 'Rating Keselamatan:',
-          'value': 'CAT IV 600V / CAT III 1000V',
-        },
-        {'label': 'Rentang Arus AC:', 'value': '2000A AC • Jaw Ø55mm'},
-      ];
-    }
-
-    return [];
-  }
-
-  // =========================================================
-  // BORROWER DATA
-  // =========================================================
-
-  String? get _borrowerName {
-    if (widget.namaPeminjam != null) return widget.namaPeminjam;
-
-    if (widget.kodeBarang == 'KYO-2002-002') {
-      return 'Ahmad Rifai';
-    }
-
-    return null;
-  }
-
-  String? get _borrowerRole {
-    if (widget.jabatanPeminjam != null) {
-      return widget.jabatanPeminjam;
-    }
-
-    if (widget.kodeBarang == 'KYO-2002-002') {
-      return 'Teknisi Listrik Maintenance';
-    }
-
-    return null;
-  }
-
-  String? get _borrowerInitial {
-    if (widget.inisialPeminjam != null) {
-      return widget.inisialPeminjam;
-    }
-
-    if (widget.kodeBarang == 'KYO-2002-002') {
-      return 'AR';
-    }
-
-    if (_borrowerName != null && _borrowerName!.isNotEmpty) {
-      return _borrowerName!
-          .trim()
-          .split(' ')
-          .map((e) => e.isNotEmpty ? e[0] : '')
-          .take(2)
-          .join()
-          .toUpperCase();
-    }
-
-    return null;
-  }
-
-  String? get _returnDate {
-    if (widget.batasPengembalian != null) {
-      return widget.batasPengembalian;
-    }
-
-    if (widget.kodeBarang == 'KYO-2002-002') {
-      return '26 Okt 2024, 16:00 WIB';
-    }
-
-    return null;
-  }
+  List<Map<String, String>> get _specifications => widget.spesifikasi;
 
   // =========================================================
   // BUILD
@@ -239,14 +153,11 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
           const SizedBox(height: 12),
 
           // Peminjam
-          if (_borrowerName != null)
-            _buildBorrowerSection()
-          else
-            _buildUnavailableSection(
-              icon: Icons.person_outline,
-              title: 'INFORMASI PEMINJAMAN',
-              message: 'Data peminjam belum tersedia.',
-            ),
+          _buildUnavailableSection(
+            icon: Icons.person_outline,
+            title: 'INFORMASI PEMINJAMAN',
+            message: 'Informasi peminjaman belum tersedia.',
+          ),
 
           if (widget.lemari != null) ...[
             const SizedBox(height: 12),
@@ -286,6 +197,8 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
             title: 'INFORMASI BARANG',
             message: 'Informasi detail barang belum tersedia.',
           ),
+
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -594,101 +507,6 @@ class _ItemBarangCardState extends State<ItemBarangCard> {
               ),
             );
           }),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================
-  // BORROWER SECTION
-  // =========================================================
-
-  Widget _buildBorrowerSection() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFED7AA)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'DIPINJAM',
-                style: TextStyle(
-                  color: Color(0xFFB45309),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.28,
-                ),
-              ),
-              if (_returnDate != null)
-                Flexible(
-                  child: Text(
-                    'Batas: $_returnDate',
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(
-                      color: Color(0xFFD97706),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFED7AA),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    _borrowerInitial ?? '?',
-                    style: const TextStyle(
-                      color: Color(0xFF92400E),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _borrowerName ?? 'Belum diketahui',
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (_borrowerRole != null)
-                      Text(
-                        _borrowerRole!,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 11,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

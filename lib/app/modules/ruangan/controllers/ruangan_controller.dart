@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/models/ruangan/ruangan_model.dart';
+import '../../../data/providers/dummy/barang_data_dummy.dart';
+import '../../../data/providers/dummy/ruangan_data_dummy.dart';
+
 enum RuanganStatusType { ready, maintenance, repair }
 
 class RuanganData {
@@ -8,16 +12,15 @@ class RuanganData {
   final String description;
   final String status;
   final String personInCharge;
-
   final int available;
   final int total;
+  final List<String> unitStatuses;
 
   final IconData icon;
   final Color iconBackground;
   final Color iconBorder;
   final Color iconColor;
   final Color progressColor;
-
   final RuanganStatusType statusType;
 
   const RuanganData({
@@ -27,6 +30,7 @@ class RuanganData {
     required this.personInCharge,
     required this.available,
     required this.total,
+    required this.unitStatuses,
     required this.icon,
     required this.iconBackground,
     required this.iconBorder,
@@ -35,210 +39,335 @@ class RuanganData {
     required this.statusType,
   });
 
-  int get percentage {
-    if (total == 0) return 0;
-    return ((available / total) * 100).round();
-  }
+  int get percentage => total == 0 ? 0 : ((available / total) * 100).round();
 }
 
 class RuanganController extends GetxController {
   final TextEditingController searchController = TextEditingController();
+  final ScrollController scrollController = ScrollController();
+
+  final visibleItemCount = 3.obs;
+  final isLoadingMore = false.obs;
+
+  static const int pageSize = 8;
 
   final RxString searchQuery = ''.obs;
-
-  // Filter ketersediaan alat.
   final RxString selectedAvailability = 'Semua'.obs;
-
-  // Filter kondisi perawatan.
   final RxString selectedMaintenance = 'Semua Kondisi'.obs;
-
-  // Pengurutan daftar ruangan.
   final RxString selectedSort = 'Default'.obs;
+  final RxString selectedItemType = 'Semua Jenis Barang'.obs;
 
-  // =========================
-  // DATA RUANGAN
-  // =========================
+  late final RuanganResponseModel response;
+  late final List<RuanganData> rooms;
 
-  final List<RuanganData> rooms = const [
-    RuanganData(
-      name: 'Lab Pengukuran Listrik',
-      description: 'Lab Kalibrasi & Metering • Gd. Listrik Lt. 1',
-      status: 'Siap Pakai',
-      personInCharge: 'Ir. Bambang, M.T.',
-      available: 12,
-      total: 12,
-      icon: Icons.electrical_services_rounded,
-      iconBackground: Color(0xFFCCFBF1),
-      iconBorder: Color(0xFF99F6E4),
-      iconColor: Color(0xFF0D9488),
-      progressColor: Color(0xFF0D9488),
-      statusType: RuanganStatusType.ready,
-    ),
-    RuanganData(
-      name: 'Lab Instalasi Tenaga Listrik',
-      description: 'Bengkel Panel & Instalasi • Gd. B Lt. 1',
-      status: 'Lengkap',
-      personInCharge: 'Dedi Supriadi, S.T.',
-      available: 10,
-      total: 10,
-      icon: Icons.electrical_services_rounded,
-      iconBackground: Color(0xFFCCFBF1),
-      iconBorder: Color(0xFF99F6E4),
-      iconColor: Color(0xFF0D9488),
-      progressColor: Color(0xFF0D9488),
-      statusType: RuanganStatusType.ready,
-    ),
-    RuanganData(
-      name: 'Lab Otomasi & Kontrol (PLC)',
-      description: 'PLC & Motor Drive • Gd. B Lt. 2',
-      status: 'Perawatan Rutin',
-      personInCharge: 'Hendra Kusuma, S.Pd.',
-      available: 8,
-      total: 9,
-      icon: Icons.settings_suggest_rounded,
-      iconBackground: Color(0xFFFFFBEB),
-      iconBorder: Color(0xFFFDE68A),
-      iconColor: Color(0xFFD97706),
-      progressColor: Color(0xFFF59E0B),
-      statusType: RuanganStatusType.maintenance,
-    ),
-    RuanganData(
-      name: 'Lab Elektronika Daya',
-      description: 'Mikroprosesor & Instrumentasi • Gd. C Lt. 1',
-      status: 'Siap Pakai',
-      personInCharge: 'Rina Wulandari, S.T.',
-      available: 11,
-      total: 11,
-      icon: Icons.memory_rounded,
-      iconBackground: Color(0xFFCCFBF1),
-      iconBorder: Color(0xFF99F6E4),
-      iconColor: Color(0xFF0D9488),
-      progressColor: Color(0xFF0D9488),
-      statusType: RuanganStatusType.ready,
-    ),
-    RuanganData(
-      name: 'Bengkel Mesin Listrik',
-      description: 'Gulung Dinamo & Fabrikasi • Gd. D Lt. 1',
-      status: '1 Perlu Perbaikan',
-      personInCharge: 'Agus Santoso, S.ST.',
-      available: 5,
-      total: 6,
-      icon: Icons.handyman_rounded,
-      iconBackground: Color(0xFFFFF1F2),
-      iconBorder: Color(0xFFFECDD3),
-      iconColor: Color(0xFFE11D48),
-      progressColor: Color(0xFFF43F5E),
-      statusType: RuanganStatusType.repair,
-    ),
-  ];
+  final Map<String, List<String>> _unitStatusesByRoom = {};
+  final Map<String, List<String>> _searchableValuesByRoom = {};
+  final Map<String, List<String>> _itemNamesByRoom = {};
 
-  // =========================
-  // STATUS FILTER
-  // =========================
+  RuanganFilterConfigModel get filterConfig => response.filters;
+
+  List<String> get itemTypeOptions {
+    final names =
+        BarangMockProvider.barangData.data
+            .map((item) => item.itemName)
+            .toSet()
+            .toList()
+          ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    return ['Semua Jenis Barang', ...names];
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+
+    final barang = BarangMockProvider.barangData;
+    response = RuanganMockProvider.ruanganData;
+
+    for (final group in barang.data) {
+      _unitStatusesByRoom.putIfAbsent(group.roomName, () => []);
+      _unitStatusesByRoom[group.roomName]!.addAll(
+        group.units.map((unit) => unit.status),
+      );
+
+      final searchableValues = _searchableValuesByRoom.putIfAbsent(
+        group.roomName,
+        () => [],
+      );
+
+      _itemNamesByRoom.putIfAbsent(group.roomName, () => []);
+      _itemNamesByRoom[group.roomName]!.add(group.itemName);
+
+      searchableValues.addAll([
+        group.itemCode,
+        group.itemName,
+        group.brand,
+        group.model,
+        group.cabinetName,
+        group.locationInRoom,
+        ...group.units.map((unit) => unit.idEquipment),
+      ]);
+    }
+
+    rooms = response.data.map(_toRoomCardData).toList();
+    scrollController.addListener(_handleScroll);
+  }
+
+  RuanganData _toRoomCardData(RuanganModel room) {
+    final unitStatuses = _unitStatusesByRoom[room.roomName] ?? [];
+
+    final hasMaintenance = unitStatuses.contains('Maintenance');
+    final hasBorrowed = unitStatuses.contains('Dipinjam');
+
+    final iconData = switch (room.roomName) {
+      'Lab Otomasi & Kontrol (PLC)' => Icons.settings_suggest_rounded,
+      'Lab Elektronika Daya' => Icons.memory_rounded,
+      'Bengkel Mesin Listrik' => Icons.handyman_rounded,
+      _ => Icons.electrical_services_rounded,
+    };
+
+    final statusType = hasMaintenance
+        ? RuanganStatusType.maintenance
+        : hasBorrowed
+        ? RuanganStatusType.ready
+        : RuanganStatusType.ready;
+
+    final iconBackground = hasMaintenance
+        ? const Color(0xFFFFFBEB)
+        : const Color(0xFFCCFBF1);
+
+    final iconBorder = hasMaintenance
+        ? const Color(0xFFFDE68A)
+        : const Color(0xFF99F6E4);
+
+    final iconColor = hasMaintenance
+        ? const Color(0xFFD97706)
+        : const Color(0xFF0D9488);
+
+    return RuanganData(
+      name: room.roomName,
+      description: room.description,
+      status: room.status,
+      personInCharge: room.personInCharge,
+      available: room.available,
+      total: room.total,
+      unitStatuses: unitStatuses,
+      icon: iconData,
+      iconBackground: iconBackground,
+      iconBorder: iconBorder,
+      iconColor: iconColor,
+      progressColor: iconColor,
+      statusType: statusType,
+    );
+  }
+
+  List<RuanganData> get visibleRooms =>
+      filteredRooms.take(visibleItemCount.value).toList();
+
+  bool get hasMoreRooms => visibleItemCount.value < filteredRooms.length;
+
+  void _handleScroll() {
+    if (!scrollController.hasClients || isLoadingMore.value || !hasMoreRooms) {
+      return;
+    }
+
+    if (scrollController.position.extentAfter < 350) {
+      loadMoreRooms();
+    }
+  }
+
+  Future<void> loadMoreRooms() async {
+    if (isLoadingMore.value || !hasMoreRooms) return;
+
+    isLoadingMore.value = true;
+    await Future.delayed(const Duration(milliseconds: 650));
+
+    final nextCount = visibleItemCount.value + pageSize;
+    final total = filteredRooms.length;
+
+    visibleItemCount.value = nextCount > total ? total : nextCount;
+    isLoadingMore.value = false;
+  }
+
+  void _resetPagination() {
+    visibleItemCount.value = pageSize;
+
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0);
+    }
+  }
 
   bool get hasActiveFilters =>
       selectedAvailability.value != 'Semua' ||
       selectedMaintenance.value != 'Semua Kondisi' ||
-      selectedSort.value != 'Default';
+      selectedSort.value != 'Default' ||
+      selectedItemType.value != 'Semua Jenis Barang';
 
   void applyFilters({
     required String availability,
     required String maintenance,
     required String sort,
+    required String itemType,
   }) {
     selectedAvailability.value = availability;
     selectedMaintenance.value = maintenance;
     selectedSort.value = sort;
+    selectedItemType.value = itemType;
+    _resetPagination();
   }
 
   void resetFilters() {
     selectedAvailability.value = 'Semua';
     selectedMaintenance.value = 'Semua Kondisi';
     selectedSort.value = 'Default';
+    selectedItemType.value = 'Semua Jenis Barang';
+    _resetPagination();
   }
 
-  // =========================
-  // SEARCH & FILTER RESULT
-  // =========================
-
   List<RuanganData> get filteredRooms {
-    final query = searchQuery.value.toLowerCase().trim();
+    final query = _normalizeQuery(searchQuery.value);
 
     final result = rooms.where((room) {
-      final matchesSearch =
-          query.isEmpty ||
-          room.name.toLowerCase().contains(query) ||
-          room.description.toLowerCase().contains(query) ||
-          room.personInCharge.toLowerCase().contains(query) ||
-          room.status.toLowerCase().contains(query);
+      final matchesSearch = _matchesSearch(room, query);
+      final matchesAvailability = _matchesAvailability(room);
+      final matchesCondition = _matchesCondition(room);
+      final matchesItemType = _matchesItemType(room);
 
-      final percentage = room.percentage;
-
-      final matchesAvailability = switch (selectedAvailability.value) {
-        'Lengkap' => percentage == 100,
-        'Hampir Lengkap' => percentage >= 70 && percentage < 100,
-        'Ketersediaan Rendah' => percentage < 70,
-        _ => true,
-      };
-
-      final matchesMaintenance = switch (selectedMaintenance.value) {
-        'Perawatan Rutin' => room.statusType == RuanganStatusType.maintenance,
-        'Perlu Perbaikan' => room.statusType == RuanganStatusType.repair,
-        _ => true,
-      };
-
-      return matchesSearch && matchesAvailability && matchesMaintenance;
+      return matchesSearch &&
+          matchesAvailability &&
+          matchesCondition &&
+          matchesItemType;
     }).toList();
 
-    switch (selectedSort.value) {
-      case 'Nama A–Z':
+    _sortRooms(result);
+    return result;
+  }
+
+  String _normalizeQuery(String value) {
+    final shouldTrim = response.search.trimQuery;
+    final query = shouldTrim ? value.trim() : value;
+
+    return response.search.caseSensitive ? query : query.toLowerCase();
+  }
+
+  bool _matchesSearch(RuanganData room, String query) {
+    if (query.isEmpty) return true;
+
+    final searchableFields = <String, List<String>>{
+      'room_name': [room.name],
+      'description': [room.description],
+      'person_in_charge': [room.personInCharge],
+      'status': [room.status, ...room.unitStatuses],
+      'item_code': _searchableValuesByRoom[room.name] ?? [],
+      'item_name': _searchableValuesByRoom[room.name] ?? [],
+      'brand': _searchableValuesByRoom[room.name] ?? [],
+      'model': _searchableValuesByRoom[room.name] ?? [],
+      'cabinet_name': _searchableValuesByRoom[room.name] ?? [],
+      'location_in_room': _searchableValuesByRoom[room.name] ?? [],
+      'id_equipment': _searchableValuesByRoom[room.name] ?? [],
+    };
+
+    for (final field in response.search.searchFields) {
+      final values = searchableFields[field];
+      if (values == null) continue;
+
+      for (final value in values) {
+        final searchableValue = response.search.caseSensitive
+            ? value
+            : value.toLowerCase();
+
+        if (response.search.matchType == 'contains' &&
+            searchableValue.contains(query)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  bool _matchesAvailability(RuanganData room) {
+    final selectedLabel = selectedAvailability.value;
+
+    final option = filterConfig.availability.options.firstWhereOrNull(
+      (item) => item.label == selectedLabel,
+    );
+
+    if (option == null || option.value == 'all') return true;
+
+    final percentage = room.percentage;
+    final min = option.min ?? 0;
+    final max = option.max ?? 100;
+
+    return percentage >= min && percentage <= max;
+  }
+
+  bool _matchesCondition(RuanganData room) {
+    final selectedLabel = selectedMaintenance.value;
+
+    final option = filterConfig.condition.options.firstWhereOrNull(
+      (item) => item.label == selectedLabel,
+    );
+
+    if (option == null || option.value == 'all') return true;
+
+    return room.unitStatuses.contains(option.value);
+  }
+
+  bool _matchesItemType(RuanganData room) {
+    final selected = selectedItemType.value;
+
+    if (selected == 'Semua Jenis Barang') return true;
+
+    return (_itemNamesByRoom[room.name] ?? []).contains(selected);
+  }
+
+  void _sortRooms(List<RuanganData> result) {
+    final option = filterConfig.sort.options.firstWhereOrNull(
+      (item) => item.label == selectedSort.value,
+    );
+
+    switch (option?.value) {
+      case 'name_asc':
         result.sort(
           (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
         );
         break;
-
-      case 'Nama Z–A':
+      case 'name_desc':
         result.sort(
           (a, b) => b.name.toLowerCase().compareTo(a.name.toLowerCase()),
         );
         break;
-
-      case 'Ketersediaan Tertinggi':
+      case 'availability_desc':
         result.sort((a, b) => b.percentage.compareTo(a.percentage));
         break;
-
-      case 'Ketersediaan Terendah':
+      case 'availability_asc':
         result.sort((a, b) => a.percentage.compareTo(b.percentage));
         break;
-
-      case 'Jumlah Alat Terbanyak':
+      case 'total_desc':
         result.sort((a, b) => b.total.compareTo(a.total));
         break;
-
-      case 'Jumlah Alat Tersedikit':
+      case 'total_asc':
         result.sort((a, b) => a.total.compareTo(b.total));
         break;
     }
-
-    return result;
   }
-
-  // =========================
-  // SEARCH
-  // =========================
 
   void searchRooms(String value) {
     searchQuery.value = value;
+    _resetPagination();
   }
 
   void clearSearch() {
     searchController.clear();
     searchQuery.value = '';
+    _resetPagination();
   }
 
   @override
   void onClose() {
     searchController.dispose();
+    scrollController.dispose();
     super.onClose();
   }
 }

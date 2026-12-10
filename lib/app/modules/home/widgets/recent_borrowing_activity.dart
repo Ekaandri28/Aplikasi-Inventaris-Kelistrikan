@@ -1,64 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../styles/recent_activity_style.dart';
+import '../controllers/home_controller.dart';
 
-class RecentBorrowingActivity extends StatelessWidget {
+class RecentBorrowingActivity extends GetView<HomeController> {
   const RecentBorrowingActivity({super.key, this.onViewAll});
 
   final VoidCallback? onViewAll;
 
-  static const List<_ActivityData> _activities = [
-    _ActivityData(
-      initials: 'AR',
-      name: 'Ahmad Rifai',
-      role: 'Teknisi Listrik',
-      item: 'Multimeter Digital Fluke 87',
-      time: 'Hari ini, 10:15 WIB',
-      status: 'Dipinjam',
-      type: _ActivityType.borrowed,
-    ),
-    _ActivityData(
-      initials: 'BS',
-      name: 'Bambang Setiawan',
-      role: 'Instruktur Otomasi',
-      item: 'Tang Ampere Kyoritsu 2002PA',
-      time: 'Kemarin, 14:30 WIB',
-      status: 'Dikembalikan',
-      type: _ActivityType.returned,
-    ),
-    _ActivityData(
-      initials: 'DW',
-      name: 'Dedi Wahyudi',
-      role: 'Telat Pengembalian',
-      item: 'Insulation Tester Megger MIT420',
-      time: 'Terlambat 2 hari',
-      status: 'Terlambat',
-      type: _ActivityType.late,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader(),
-        const SizedBox(height: RecentActivityStyle.sectionSpacing),
-        ..._activities.map(
-          (activity) => Padding(
-            padding: const EdgeInsets.only(
-              bottom: RecentActivityStyle.cardSpacing,
+    return Obx(() {
+      final activities = controller.recentActivities.take(3).toList();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSectionHeader(),
+          const SizedBox(height: RecentActivityStyle.sectionSpacing),
+          if (activities.isEmpty)
+            const Text('Belum ada aktivitas peminjaman.')
+          else
+            ...activities.map(
+              (activity) => Padding(
+                padding: const EdgeInsets.only(
+                  bottom: RecentActivityStyle.cardSpacing,
+                ),
+                child: _ActivityCard(
+                  name: activity.borrowerName,
+                  role: activity.borrowerRole,
+                  item: activity.itemName,
+                  idEquipment: activity.idEquipment,
+                  time: activity.activityTime,
+                  status: activity.status,
+                  initials: _getInitials(activity.borrowerName),
+                ),
+              ),
             ),
-            child: _ActivityCard(activity: activity),
-          ),
-        ),
-      ],
-    );
+        ],
+      );
+    });
+  }
+
+  String _getInitials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+
+    return parts.take(2).map((part) => part[0].toUpperCase()).join();
   }
 
   Widget _buildSectionHeader() {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const Expanded(
           child: Column(
@@ -90,14 +84,27 @@ class RecentBorrowingActivity extends StatelessWidget {
   }
 }
 
-// =========================
-// ACTIVITY CARD
-// =========================
-
 class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({required this.activity});
+  const _ActivityCard({
+    required this.name,
+    required this.role,
+    required this.item,
+    required this.idEquipment,
+    required this.time,
+    required this.status,
+    required this.initials,
+  });
 
-  final _ActivityData activity;
+  final String name;
+  final String role;
+  final String item;
+  final String? idEquipment;
+  final String time;
+  final String status;
+  final String initials;
+
+  bool get isLate => status == 'Terlambat';
+  bool get isReturned => status == 'Dikembalikan';
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +117,7 @@ class _ActivityCard extends StatelessWidget {
         children: [
           _buildAvatar(),
           const SizedBox(width: 12),
-          Expanded(child: _buildActivityInformation()),
+          Expanded(child: _buildInformation()),
           const SizedBox(width: 8),
           _buildStatus(),
         ],
@@ -119,25 +126,17 @@ class _ActivityCard extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    final Color backgroundColor;
-    final Color textColor;
+    final backgroundColor = isLate
+        ? RecentActivityStyle.avatarRed
+        : isReturned
+        ? RecentActivityStyle.avatarGreen
+        : RecentActivityStyle.avatarOrange;
 
-    switch (activity.type) {
-      case _ActivityType.borrowed:
-        backgroundColor = RecentActivityStyle.avatarOrange;
-        textColor = RecentActivityStyle.avatarOrangeText;
-        break;
-
-      case _ActivityType.returned:
-        backgroundColor = RecentActivityStyle.avatarGreen;
-        textColor = RecentActivityStyle.avatarGreenText;
-        break;
-
-      case _ActivityType.late:
-        backgroundColor = RecentActivityStyle.avatarRed;
-        textColor = RecentActivityStyle.avatarRedText;
-        break;
-    }
+    final textColor = isLate
+        ? RecentActivityStyle.avatarRedText
+        : isReturned
+        ? RecentActivityStyle.avatarGreenText
+        : RecentActivityStyle.avatarOrangeText;
 
     return Container(
       width: RecentActivityStyle.avatarSize,
@@ -145,29 +144,55 @@ class _ActivityCard extends StatelessWidget {
       decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
       alignment: Alignment.center,
       child: Text(
-        activity.initials,
+        initials,
         style: RecentActivityStyle.avatarText.copyWith(color: textColor),
       ),
     );
   }
 
-  Widget _buildActivityInformation() {
+  Widget _buildInformation() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildBorrowerName(),
+        RichText(
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          text: TextSpan(
+            children: [
+              TextSpan(text: name, style: RecentActivityStyle.borrowerName),
+              const TextSpan(text: ' • '),
+              TextSpan(
+                text: role,
+                style: RecentActivityStyle.borrowerRole.copyWith(
+                  color: isLate
+                      ? RecentActivityStyle.lateText
+                      : RecentActivityStyle.subtitleColor,
+                ),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(height: 3),
         Text(
-          activity.item,
+          item,
           style: RecentActivityStyle.itemName,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
+        if (idEquipment != null && idEquipment!.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            idEquipment!,
+            style: RecentActivityStyle.time,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
         const SizedBox(height: 3),
         Text(
-          activity.time,
-          style: activity.type == _ActivityType.late
+          time,
+          style: isLate
               ? RecentActivityStyle.time.copyWith(
                   color: RecentActivityStyle.lateText,
                   fontWeight: FontWeight.w500,
@@ -178,56 +203,24 @@ class _ActivityCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBorrowerName() {
-    final bool isLate = activity.type == _ActivityType.late;
-
-    return RichText(
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: activity.name,
-            style: RecentActivityStyle.borrowerName,
-          ),
-          const TextSpan(text: ' • '),
-          TextSpan(
-            text: activity.role,
-            style: RecentActivityStyle.borrowerRole.copyWith(
-              color: isLate
-                  ? RecentActivityStyle.lateText
-                  : RecentActivityStyle.subtitleColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildStatus() {
-    late final Color backgroundColor;
-    late final Color borderColor;
-    late final Color textColor;
+    final backgroundColor = isLate
+        ? RecentActivityStyle.lateBackground
+        : isReturned
+        ? RecentActivityStyle.returnedBackground
+        : RecentActivityStyle.borrowedBackground;
 
-    switch (activity.type) {
-      case _ActivityType.borrowed:
-        backgroundColor = RecentActivityStyle.borrowedBackground;
-        borderColor = RecentActivityStyle.borrowedBorder;
-        textColor = RecentActivityStyle.borrowedText;
-        break;
+    final borderColor = isLate
+        ? RecentActivityStyle.lateBorder
+        : isReturned
+        ? RecentActivityStyle.returnedBorder
+        : RecentActivityStyle.borrowedBorder;
 
-      case _ActivityType.returned:
-        backgroundColor = RecentActivityStyle.returnedBackground;
-        borderColor = RecentActivityStyle.returnedBorder;
-        textColor = RecentActivityStyle.returnedText;
-        break;
-
-      case _ActivityType.late:
-        backgroundColor = RecentActivityStyle.lateBackground;
-        borderColor = RecentActivityStyle.lateBorder;
-        textColor = RecentActivityStyle.lateText;
-        break;
-    }
+    final textColor = isLate
+        ? RecentActivityStyle.lateText
+        : isReturned
+        ? RecentActivityStyle.returnedText
+        : RecentActivityStyle.borrowedText;
 
     return Flexible(
       flex: 0,
@@ -236,41 +229,15 @@ class _ActivityCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
           color: backgroundColor,
-          border: Border.all(color: borderColor, width: 1),
+          border: Border.all(color: borderColor),
           borderRadius: BorderRadius.circular(9999),
         ),
         child: Text(
-          activity.status,
+          status,
           textAlign: TextAlign.center,
           style: RecentActivityStyle.statusText.copyWith(color: textColor),
         ),
       ),
     );
   }
-}
-
-// =========================
-// ACTIVITY DATA
-// =========================
-
-enum _ActivityType { borrowed, returned, late }
-
-class _ActivityData {
-  const _ActivityData({
-    required this.initials,
-    required this.name,
-    required this.role,
-    required this.item,
-    required this.time,
-    required this.status,
-    required this.type,
-  });
-
-  final String initials;
-  final String name;
-  final String role;
-  final String item;
-  final String time;
-  final String status;
-  final _ActivityType type;
 }

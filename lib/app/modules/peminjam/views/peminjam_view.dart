@@ -12,13 +12,7 @@ class PeminjamView extends GetView<PeminjamController> {
   const PeminjamView({super.key});
 
   void _changeMenu(int index) {
-    const routes = [
-      '/home',
-      '/barang',
-      '/scan',
-      '/data-peminjam',
-      '/ruangan',
-    ];
+    const routes = ['/home', '/barang', '/scan', '/data-peminjam', '/ruangan'];
 
     if (index < 0 || index >= routes.length || index == 3) {
       return;
@@ -39,9 +33,10 @@ class PeminjamView extends GetView<PeminjamController> {
             const SearchFilterSection(),
             Expanded(
               child: Obx(() {
-                final data = controller.filteredPeminjam;
+                final filteredData = controller.filteredPeminjam;
+                final data = controller.visiblePeminjam;
 
-                if (data.isEmpty) {
+                if (filteredData.isEmpty) {
                   return const Center(
                     child: Text(
                       'Data peminjam tidak ditemukan.',
@@ -54,12 +49,16 @@ class PeminjamView extends GetView<PeminjamController> {
                 }
 
                 return ListView.builder(
+                  controller: controller.scrollController,
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                  itemCount: data.length,
+                  itemCount:
+                      data.length + (controller.isLoadingMore.value ? 1 : 0),
                   itemBuilder: (context, index) {
-                    return PeminjamCard(
-                      peminjam: data[index],
-                    );
+                    if (index >= data.length) {
+                      return const _PeminjamLoadingIndicator();
+                    }
+
+                    return PeminjamCard(peminjam: data[index]);
                   },
                 );
               }),
@@ -70,6 +69,39 @@ class PeminjamView extends GetView<PeminjamController> {
       bottomNavigationBar: HomeBottomNavigation(
         selectedIndex: 3,
         onTap: _changeMenu,
+      ),
+    );
+  }
+}
+
+class _PeminjamLoadingIndicator extends StatelessWidget {
+  const _PeminjamLoadingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: Column(
+          children: [
+            SizedBox(
+              width: 25,
+              height: 25,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Color(0xFF0D9488),
+              ),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Memuat data peminjam berikutnya...',
+              style: TextStyle(
+                fontSize: 11,
+                color: PeminjamStyle.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

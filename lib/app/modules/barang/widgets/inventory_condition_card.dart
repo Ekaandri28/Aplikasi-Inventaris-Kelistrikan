@@ -82,9 +82,7 @@ class InventoryConditionCard extends StatelessWidget {
   // =========================
 
   Widget _buildProgressBar() {
-    final int calculatedTotal = ready + borrowed + service;
-
-    if (calculatedTotal <= 0) {
+    if (total <= 0) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(9999),
         child: Container(height: 10, color: BarangStyle.progressBackground),

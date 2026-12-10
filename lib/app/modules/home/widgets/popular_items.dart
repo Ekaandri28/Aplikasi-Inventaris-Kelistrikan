@@ -1,115 +1,87 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../styles/popular_items_style.dart';
+import '../controllers/home_controller.dart';
 
-class PopularItems extends StatefulWidget {
+class PopularItems extends GetView<HomeController> {
   const PopularItems({super.key});
 
   @override
-  State<PopularItems> createState() => _PopularItemsState();
-}
-
-class _PopularItemsState extends State<PopularItems> {
-  String selectedPeriod = 'Mingguan';
-
-  final List<Map<String, dynamic>> items = [
-    {
-      'nama': 'Multimeter Digital Sanwa CD800a',
-      'jumlah': 28,
-      'persentase': 92,
-      'warna': PopularItemsStyle.tealColor,
-    },
-    {
-      'nama': 'Tang Ampere Kyoritsu 2002PA',
-      'jumlah': 21,
-      'persentase': 75,
-      'warna': PopularItemsStyle.tealColor,
-    },
-    {
-      'nama': 'Earth Resistance Tester Megger',
-      'jumlah': 16,
-      'persentase': 58,
-      'warna': PopularItemsStyle.orangeColor,
-    },
-    {
-      'nama': 'Osiloskop Digital Rigol',
-      'jumlah': 11,
-      'persentase': 40,
-      'warna': PopularItemsStyle.tealColor,
-    },
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Barang Paling Sering Dipinjam',
-          style: PopularItemsStyle.sectionTitle,
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Frekuensi peminjaman alat kelistrikan',
-          style: PopularItemsStyle.sectionSubtitle,
-        ),
-        const SizedBox(height: 12),
+    return Obx(() {
+      final items = controller.popularItems;
+      final selectedPeriod = controller.selectedPeriod.value;
 
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: PopularItemsStyle.cardDecoration,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildCardHeader(),
-
-              const SizedBox(height: 12),
-
-              ...List.generate(
-                items.length,
-                (index) => Padding(
-                  padding: EdgeInsets.only(
-                    bottom: index == items.length - 1 ? 0 : 14,
-                  ),
-                  child: _buildRankingItem(
-                    index: index,
-                    item: items[index],
-                  ),
-                ),
-              ),
-            ],
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Barang Paling Sering Dipinjam',
+            style: PopularItemsStyle.sectionTitle,
           ),
-        ),
-      ],
-    );
-  }
+          const SizedBox(height: 4),
+          const Text(
+            'Frekuensi peminjaman alat kelistrikan',
+            style: PopularItemsStyle.sectionSubtitle,
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: PopularItemsStyle.cardDecoration,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Ranking Alat Populer',
+                        style: PopularItemsStyle.cardTitle,
+                      ),
+                    ),
+                    _buildPeriodSelector(selectedPeriod),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: PopularItemsStyle.borderColor,
+                ),
+                const SizedBox(height: 12),
+                if (items.isEmpty)
+                  const Center(child: Text('Belum ada data peminjaman.'))
+                else
+                  ...List.generate(items.length, (index) {
+                    final item = items[index];
+                    final color = index == 2
+                        ? PopularItemsStyle.orangeColor
+                        : PopularItemsStyle.tealColor;
 
-  Widget _buildCardHeader() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Ranking Alat Populer',
-                style: PopularItemsStyle.cardTitle,
-              ),
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == items.length - 1 ? 0 : 14,
+                      ),
+                      child: _buildRankingItem(
+                        index: index,
+                        name: item.itemName,
+                        count: item.borrowCount,
+                        percentage: item.percentage,
+                        color: color,
+                      ),
+                    );
+                  }),
+              ],
             ),
-            _buildPeriodSelector(),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const Divider(
-          height: 1,
-          thickness: 1,
-          color: PopularItemsStyle.borderColor,
-        ),
-      ],
-    );
+          ),
+        ],
+      );
+    });
   }
 
-  Widget _buildPeriodSelector() {
+  Widget _buildPeriodSelector(String selectedPeriod) {
     const periods = ['Harian', 'Mingguan', 'Bulanan'];
 
     return Container(
@@ -121,22 +93,15 @@ class _PopularItemsState extends State<PopularItems> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: periods.map((period) {
-          final isSelected = selectedPeriod == period;
+          final selected = selectedPeriod == period;
 
           return GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedPeriod = period;
-              });
-            },
+            onTap: () => controller.changePeriod(period),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
-                color: isSelected
+                color: selected
                     ? PopularItemsStyle.darkTealColor
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
@@ -144,13 +109,9 @@ class _PopularItemsState extends State<PopularItems> {
               child: Text(
                 period,
                 style: TextStyle(
-                  color: isSelected
-                      ? Colors.white
-                      : const Color(0xFF4B5563),
+                  color: selected ? Colors.white : const Color(0xFF4B5563),
                   fontSize: 10,
-                  fontWeight: isSelected
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),
@@ -162,11 +123,12 @@ class _PopularItemsState extends State<PopularItems> {
 
   Widget _buildRankingItem({
     required int index,
-    required Map<String, dynamic> item,
+    required String name,
+    required int count,
+    required double percentage,
+    required Color color,
   }) {
-    final Color color = item['warna'] as Color;
-    final int jumlah = item['jumlah'] as int;
-    final int persentase = item['persentase'] as int;
+    final progress = (percentage / 100).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +137,7 @@ class _PopularItemsState extends State<PopularItems> {
           children: [
             Expanded(
               child: Text(
-                '${index + 1}. ${item['nama']}',
+                '${index + 1}. $name',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: PopularItemsStyle.itemName,
@@ -186,13 +148,11 @@ class _PopularItemsState extends State<PopularItems> {
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: '${jumlah}x ',
-                    style: PopularItemsStyle.itemCount.copyWith(
-                      color: color,
-                    ),
+                    text: '${count}x ',
+                    style: PopularItemsStyle.itemCount.copyWith(color: color),
                   ),
                   TextSpan(
-                    text: '($persentase%)',
+                    text: '(${percentage.toStringAsFixed(0)}%)',
                     style: PopularItemsStyle.itemPercentage.copyWith(
                       color: color,
                     ),
@@ -202,13 +162,11 @@ class _PopularItemsState extends State<PopularItems> {
             ),
           ],
         ),
-
         const SizedBox(height: 5),
-
         ClipRRect(
           borderRadius: BorderRadius.circular(9999),
           child: LinearProgressIndicator(
-            value: persentase / 100,
+            value: progress,
             minHeight: 8,
             backgroundColor: PopularItemsStyle.backgroundColor,
             valueColor: AlwaysStoppedAnimation<Color>(color),

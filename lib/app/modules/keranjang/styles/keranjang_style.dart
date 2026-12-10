@@ -205,11 +205,7 @@ class KeranjangStyle {
     borderRadius: BorderRadius.circular(16),
     border: Border.all(color: cardBorder),
     boxShadow: const [
-      BoxShadow(
-        color: Color(0x08000000),
-        blurRadius: 12,
-        offset: Offset(0, 3),
-      ),
+      BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 3)),
     ],
   );
 

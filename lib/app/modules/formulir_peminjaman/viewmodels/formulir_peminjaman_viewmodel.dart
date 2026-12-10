@@ -7,7 +7,7 @@ import 'package:signature/signature.dart';
 import '../services/pdf_peminjaman_service.dart';
 import '../views/pdf_preview_view.dart';
 
-class FormulirPeminjamanController extends GetxController {
+class FormulirPeminjamanViewModel extends GetxController {
   final RxList<Map<String, dynamic>> daftarBarang =
       <Map<String, dynamic>>[].obs;
 
@@ -19,6 +19,15 @@ class FormulirPeminjamanController extends GetxController {
   final namaController = TextEditingController();
   final idController = TextEditingController();
   final keperluanController = TextEditingController();
+
+  // Pilihan agenda keperluan peminjaman.
+  final List<String> pilihanAgendaKeperluan = [
+    'Diklat',
+    'Pribadi',
+    'Kegiatan Institusi',
+  ];
+
+  final RxnString agendaKeperluan = RxnString();
 
   // Accordion daftar alat.
   final RxBool daftarAlatTerbuka = false.obs;
@@ -47,6 +56,8 @@ class FormulirPeminjamanController extends GetxController {
 
   final RxBool tandaTanganTersimpan = false.obs;
 
+  int _signatureSaveRequest = 0;
+
   // =========================================================
   // STATUS PENGAJUAN
   // =========================================================
@@ -69,6 +80,9 @@ class FormulirPeminjamanController extends GetxController {
       penStrokeWidth: 2.5,
       penColor: const Color(0xFF172554),
       exportBackgroundColor: Colors.white,
+      onDrawEnd: () {
+        simpanTandaTangan();
+      },
     );
 
     final arguments = Get.arguments;
@@ -89,6 +103,20 @@ class FormulirPeminjamanController extends GetxController {
   int get jumlahBarang => daftarBarang.length;
 
   bool get adaTandaTangan => tandaTanganPng.value != null;
+  bool get tandaTanganKosong => signatureController.isEmpty;
+
+  String namaBarang(Map<String, dynamic> barang) {
+    return teks(barang['namaBarang'] ?? barang['nama'], 'Barang tanpa nama');
+  }
+
+  String kodeBarang(Map<String, dynamic> barang) {
+    return teks(barang['kodeBarang'] ?? barang['sku']);
+  }
+
+  void pilihAgendaKeperluan(String? value) {
+    if (pengajuanBerhasil.value) return;
+    agendaKeperluan.value = value;
+  }
 
   // =========================================================
   // ACCORDION BARANG
@@ -105,75 +133,32 @@ class FormulirPeminjamanController extends GetxController {
   }
 
   // =========================================================
-  // DATE PICKER
+  // PEMBARUAN JADWAL
   // =========================================================
 
-  Future<void> pilihTanggalMulai(BuildContext context) async {
-    final hasil = await showDatePicker(
-      context: context,
-      initialDate: tanggalMulai.value,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      helpText: 'Pilih Tanggal Mulai',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-    );
+  void perbaruiTanggalMulai(DateTime? hasil) {
+    if (hasil == null) return;
 
-    if (hasil != null) {
-      tanggalMulai.value = hasil;
+    tanggalMulai.value = hasil;
 
-      if (tanggalKembali.value.isBefore(hasil)) {
-        tanggalKembali.value = hasil;
-      }
-    }
-  }
-
-  Future<void> pilihTanggalKembali(BuildContext context) async {
-    final hasil = await showDatePicker(
-      context: context,
-      initialDate: tanggalKembali.value,
-      firstDate: tanggalMulai.value,
-      lastDate: tanggalMulai.value.add(const Duration(days: 30)),
-      helpText: 'Pilih Batas Pengembalian',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-    );
-
-    if (hasil != null) {
+    if (tanggalKembali.value.isBefore(hasil)) {
       tanggalKembali.value = hasil;
     }
   }
 
-  // =========================================================
-  // TIME PICKER
-  // =========================================================
-
-  Future<void> pilihWaktuMulai(BuildContext context) async {
-    final hasil = await showTimePicker(
-      context: context,
-      initialTime: waktuMulai.value,
-      helpText: 'Pilih Waktu Mulai',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-    );
-
-    if (hasil != null) {
-      waktuMulai.value = hasil;
-    }
+  void perbaruiTanggalKembali(DateTime? hasil) {
+    if (hasil == null) return;
+    tanggalKembali.value = hasil;
   }
 
-  Future<void> pilihWaktuKembali(BuildContext context) async {
-    final hasil = await showTimePicker(
-      context: context,
-      initialTime: waktuKembali.value,
-      helpText: 'Pilih Waktu Pengembalian',
-      cancelText: 'Batal',
-      confirmText: 'Pilih',
-    );
+  void perbaruiWaktuMulai(TimeOfDay? hasil) {
+    if (hasil == null) return;
+    waktuMulai.value = hasil;
+  }
 
-    if (hasil != null) {
-      waktuKembali.value = hasil;
-    }
+  void perbaruiWaktuKembali(TimeOfDay? hasil) {
+    if (hasil == null) return;
+    waktuKembali.value = hasil;
   }
 
   // =========================================================
@@ -183,40 +168,39 @@ class FormulirPeminjamanController extends GetxController {
   void ulangiTandaTangan() {
     if (pengajuanBerhasil.value) return;
 
+    // Batalkan hasil ekspor yang masih berjalan.
+    _signatureSaveRequest++;
+
     signatureController.clear();
     tandaTanganPng.value = null;
     tandaTanganTersimpan.value = false;
   }
 
   Future<void> simpanTandaTangan() async {
-    if (pengajuanBerhasil.value) return;
+    if (pengajuanBerhasil.value || signatureController.isEmpty) return;
 
-    if (signatureController.isEmpty) {
-      _pesanValidasi('Silakan bubuhkan tanda tangan terlebih dahulu.');
-      return;
-    }
+    final request = ++_signatureSaveRequest;
 
     try {
       final hasil = await signatureController.toPngBytes();
 
+      // Abaikan hasil lama jika ada goresan baru atau pengguna menekan Ulangi.
+      if (request != _signatureSaveRequest) return;
+
       if (hasil == null || hasil.isEmpty) {
-        _pesanValidasi('Tanda tangan gagal diproses. Silakan ulangi.');
+        tandaTanganPng.value = null;
+        tandaTanganTersimpan.value = false;
         return;
       }
 
       tandaTanganPng.value = hasil;
       tandaTanganTersimpan.value = true;
-
-      Get.snackbar(
-        'Tanda Tangan Tersimpan',
-        'Tanda tangan berhasil disimpan pada formulir.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFF0D9488),
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-      );
     } catch (e) {
-      _pesanValidasi('Gagal menyimpan tanda tangan.');
+      if (request == _signatureSaveRequest) {
+        tandaTanganPng.value = null;
+        tandaTanganTersimpan.value = false;
+        _pesanValidasi('Gagal memproses tanda tangan. Silakan ulangi.');
+      }
     }
   }
 
@@ -235,13 +219,18 @@ class FormulirPeminjamanController extends GetxController {
       return false;
     }
 
+    if (agendaKeperluan.value == null || agendaKeperluan.value!.isEmpty) {
+      _pesanValidasi('Silakan pilih agenda keperluan terlebih dahulu.');
+      return false;
+    }
+
     if (keperluanController.text.trim().isEmpty) {
       _pesanValidasi('Rincian tujuan peminjaman wajib diisi.');
       return false;
     }
 
     if (!tandaTanganTersimpan.value || tandaTanganPng.value == null) {
-      _pesanValidasi('Silakan buat dan simpan tanda tangan terlebih dahulu.');
+      _pesanValidasi('Silakan bubuhkan tanda tangan terlebih dahulu.');
       return false;
     }
 
@@ -312,6 +301,7 @@ class FormulirPeminjamanController extends GetxController {
         waktuMulai: waktuMulai.value,
         tanggalKembali: tanggalKembali.value,
         waktuKembali: waktuKembali.value,
+        agendaKeperluan: agendaKeperluan.value!,
         keperluan: keperluanController.text.trim(),
         tandaTanganPng: tandaTangan,
         waktuPengajuan: waktu,
@@ -334,7 +324,7 @@ class FormulirPeminjamanController extends GetxController {
       Get.snackbar(
         'Pengajuan Gagal',
         'Terjadi kesalahan saat membuat dokumen PDF.',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: const Color(0xFFE11D48),
         colorText: Colors.white,
         margin: const EdgeInsets.all(16),
@@ -352,7 +342,7 @@ class FormulirPeminjamanController extends GetxController {
     Get.snackbar(
       'Periksa Formulir',
       pesan,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       backgroundColor: const Color(0xFFFFF3E0),
       colorText: const Color(0xFF855300),
       margin: const EdgeInsets.all(16),
