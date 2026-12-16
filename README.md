@@ -162,8 +162,8 @@ android_electrical_inventory/
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/muh-eka-andri-setiawan/android_electrical_inventory.git
-cd android_electrical_inventory
+git clone https://github.com/haunt07/bmti-aplikasi-inventaris-kelistrikan.git
+cd bmti-aplikasi-inventaris-kelistrikan
 ```
 
 ### 2. Install Dependencies
@@ -172,10 +172,23 @@ flutter pub get
 ```
 
 ### 3. Konfigurasi Firebase
-1. Dapatkan `google-services.json` untuk Android
-2. Dapatkan `GoogleService-Info.plist` untuk iOS
-3. Letakkan di `android/app/` dan `ios/Runner/`
-4. Jalankan: `flutterfire configure` (jika belum terauto)
+
+Dapatkan `google-services.json` untuk Android
+Dapatkan `GoogleService-Info.plist` untuk iOS
+
+Letakkan di:
+- `android/app/google-services.json`
+- `ios/Runner/GoogleService-Info.plist`
+
+Jalankan perintah konfigurasi berikut di terminal:
+
+```bash
+# Login dan konfigurasi FlutterFire
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+
 
 ### 4. Jalankan Aplikasi
 ```bash
@@ -431,7 +444,7 @@ Kedua komponen ini bekerja bersama untuk menyediakan solusi lengkap inventaris b
 | # | Fitur | Status | Deskripsi |
 |---|-------|--------|-----------|
 | 1 | **FastAPI Backend - Database** | 🔴 Sedang Dikerjakan | Masih menggunakan in-memory storage, belum terintegrasi dengan PostgreSQL produksi. Data hilang saat restart server. |
-| 2 | **Authentication** | 🔴 Sedang Dikerjakan | SMS OTP belum diimplementasi, hanya ada Google Sign-In via Firebase. Tidak ada email/password local auth. |
+| 2 | **Authentication** | 🔴 Sedang Dikerjakan | SMS OTP belum diimplementasi, hanya ada Google Sign-In tetapi belum dikaitkan dengan firestore. Tidak ada email/password local auth. |
 | 3 | **Offline Mode** | 🟡 Belum Semi | Fitur offline terbatas, membutuhkan koneksi internet untuk sync data ke Firebase Firestore. Tidak bisa bekerja sepenuhnya tanpa internet. |
 | 4 | **Image Upload** | 🟡 Belum Semi | Belum ada fitur upload foto barang ke Firebase Storage. Gambar hanya tersimpan sebagai teks/kode di model. |
 | 5 | **Role-Based Access** | 🟡 Belum Diawali | Belum ada sistem peran (admin/petugas/pengguna) yang ter-detail. Semua user memiliki akses sama. |
