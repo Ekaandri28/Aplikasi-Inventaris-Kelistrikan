@@ -5,7 +5,6 @@ Aplikasi Inventaris Peralatan Kelistrikan berbasis **Flutter** dengan arsitektur
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-lightgray)
 ![Flutter](https://img.shields.io/badge/Flutter-3.16%2B-02569B)
 ![Dart](https://img.shields.io/badge/Dart-3.13%2B-0xF05D0E)
-![License](https://img.shields.io/badge/License-MIT-blue)
 
 Aplikasi lengkap untuk mengelola inventaris barang elektronik dan peralatan kelistrikan dengan fitur peminjaman, pemeriksaan stok, dan dashboard analitik.
 
@@ -408,52 +407,19 @@ assets/
 - `flutter pub get` akan generate assets secara otomatis
 - `flutter_launcher_icons` generate app icon untuk Android/iOS
 
+
+
+
 ---
 
-
----
-
-## 📞 Kontak & Informasi
-
-### Developer
-- **Nama**: Muh Eka Andri Setiawan
-- **Proyek**: Android Electrical Inventory
-- **Arsitektur**: MVVM Pattern dengan FastAPI Backend
-- **Versi**: 1.0.0+1
-
-### Referensi
-- **Flutter Documentation**: https://docs.flutter.dev/
 - **FastAPI MVVM**: `fastapi_mvvm/` folder
 - **Firebase Docs**: https://firebase.google.com/docs
 - **GetX Docs**: https://getx.tech/
 
-### Lisensi
-```
-MIT License
 
-Copyright (c) 2026 Muh Eka Andri Setiawan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-```
 
 ---
 
-## 🙏 Acknowledgments
-
-- Tim Flutter untuk framework yang amazing
-- FastAPI team untuk backend yang cepat dan elegan
-- Firebase untuk infrastruktur backend yang handal
-- Komunitas GetX untuk state management yang intuitive
-- Semua kontributor dan tester beta
-
----
-
-**⚡ Catatan Penting**: Proyek ini terdiri dari dua bagian utama:
 1. **Aplikasi Flutter** (`lib/`, `pubspec.yaml`, `firebase_options.dart`)
 2. **Backend FastAPI** (`fastapi_mvvm/`, `openapi.json`, `README.md`)
 
@@ -497,39 +463,18 @@ Fitur Prioritas Rendah (Low Priority)
 - [ ] **Grafik & statistik lebih lanjut** - Chart distribusi barang per kategori, tren peminjaman bulanan
 - [ ] **Pencarian filter lanjut** - Filter kombinasi kategori + stok rendah + ruangan tertentu
 
-## 📊 Progress Overview (Status Proyek Saat Ini)
 
-| Komponen | Persentase | Catatan |
-|----------|------------|---------|
-| **Arsitektur MVVM** | 95% | Semua 12 modul sudah dibuat dengan struktur yang rapi |
-| **Fitur CRUD** | 85% | CRUD barang sudah kerja, perlu database permanen |
-| **Firebase Integration** | 80% | Auth (Google) + Firestore kerja, perlu fitur tambahan |
-| **UI Views** | 90% | 12 halaman utama sudah desain dan diimplementasikan |
-| **State Management** | 95% | GetX terintegrasi sempurna di seluruh controller |
-| **Backend FastAPI** | 60% | CRUD endpoint kerja, perlu DB integration dan auth |
-| **Testing** | 40% | Test case basic sudah running, belum comprehensive |
-| **Documentation** | 85% | README.md dan openapi.json sudah comprehensive |
+## 📚 Design Resources
 
-## 🎯 Apa yang Perlu Dikerjakan Selanjutnya (Next Steps)
+### Figma UI Kit
+- **Android UI Kit (Community)**: [https://www.figma.com/design/UBDTU2ORttY2OcF8Rjjnrv/%F0%9F%A7%B0-Android-UI-Kit--Community-?node-id=0-1&t=Tg9NjDLzvd6hX5qL-1](https://www.figma.com/design/UBDTU2ORttY2OcF8Rjjnrv/%F0%9F%A7%B0-Android-UI-Kit--Community-?node-id=0-1&t=Tg9NjDLzvd6hX5qL-1)
+- **Figma Link**: Untuk desain UI halaman-home, barang, ruangan, lemari, dan formulir peminjaman
 
-### 1. **Sprint 1 - Foundation (1-2 minggu)**
-   - [ ] Integrasi PostgreSQL ke FastAPI
-   - [ ] Migrasi model data dari in-memory ke PostgreSQL
-   - [ ] Update Flutter repository layer untuk koneksi ke DB baru
+### Google Stitch
+- **Project Resources**: [https://stitch.google.com/projects/7428281924348574071](https://stitch.google.com/projects/7428281924348574071)
+- **Project ID**: 7428281924348574071
+- **Mengandung**: Asset desain, warna palette, komponen UI, dan spesifikasi desain yang digunakan dalam pengembangan aplikasi
 
-### 2. **Sprint 2 - Authentication (1 minggu)**
-   - [ ] Implementasi email/password authentication
-   - [ ] Tambah SMS OTP optional
-   - [ ] Update Firebase Auth konfigurasi
 
-### 3. **Sprint 3 - Fitur Produksi (2-3 minggu)**
-   - [ ] Offline mode dengan SQLite lokal
-   - [ ] Image upload ke Firebase Storage
-   - [ ] Role-based access control
-
-### 4. **Sprint 4 - QOL Features (1 minggu)**
-   - [ ] Export ke Excel/CSV
-   - [ ] Notifikasi push
-   - [ ] Grafik statistik
-
-⚡ Catatan: Proyek ini dalam perembangan aktif. Status di atas mencerminkan progress hingga Desember 2026. Setiap fitur yang masih ditandai `[ ]` atau `🔴`/`🟡` akan menjadi target utama pengembangan selanjutnya sebelum aplikasi siap untuk production dan distribusi ke user akhir.
+# Contributor 
+- Ekandrs28(105841110723@student.unismuh.ac.id)
